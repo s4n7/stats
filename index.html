@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6H0I/ZC+9KBtFkLLuPk1hXB7QthTMv0jJlQb94D8fV4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LC8ZLB0+dVzlYZlXxKOYKM7IG1j49q7IvBu89JwJAMk='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="Evidence-informed clinical and biomedical statistical method advisor. Select an appropriate analysis, review assumptions and prepare transparent manuscript reporting.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -24,7 +24,7 @@
   "browserRequirements": "Requires a modern browser with JavaScript enabled",
   "isAccessibleForFree": true,
   "description": "An evidence-informed, rule-based decision-support tool that helps users identify statistical methods for clinical and biomedical research, understand assumptions and prepare transparent reporting text.",
-  "softwareVersion": "6.0",
+  "softwareVersion": "6.8",
   "featureList": [
     "Study-design and outcome-scale guided method selection",
     "Assumption and diagnostic checks",
@@ -336,8 +336,8 @@ textarea::placeholder{color:var(--ink4)}
 
 /* gate message */
 .gate{
-  margin:0 20px 12px;border:1.5px solid var(--warn-rule);background:var(--warn-bg);
-  padding:8px 10px;font-size:11px;color:#5a4000;border-radius:10px;
+  margin:12px 16px 4px;border:1.5px solid var(--warn-rule);background:var(--warn-bg);
+  padding:11px 13px;font-size:12px;color:#5a4000;border-radius:11px;line-height:1.5;
   animation:slideDown var(--t-med) var(--ease);
 }
 .gate b{display:block;font-weight:700;margin-bottom:2px;font-size:11px}
@@ -434,19 +434,22 @@ footer p{margin:0 0 3px;max-width:92ch;line-height:1.45}
 footer b{color:var(--ink2);font-weight:650}
 
 
-/* ---------- Minimal question heading and contextual help ---------- */
+/* ---------- Aligned, discoverable contextual-help button ---------- */
 .intro{padding:18px 0 10px}
 .intro h1{font-size:19px;line-height:1.25;letter-spacing:-.025em}
 .intro p{font-size:12px;color:var(--ink2);margin:5px 0 0;max-width:68ch}
-.q-title-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.q-title-row .q-text{flex:1;min-width:0}
-.q-why{position:relative;flex:0 0 auto;margin:0;overflow:visible;background:transparent;transition:none}
-.q-why>summary{list-style:none;display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--rule);border-radius:50%;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;user-select:none}
+.q-title-row{display:flex;align-items:center;gap:12px;justify-content:flex-start;min-width:0}
+.q-title-row .q-text{flex:1 1 auto;min-width:0}
+.q-why{position:relative;flex:0 0 auto;margin:0 2px 0 0;overflow:visible;background:transparent;align-self:center}
+.q-why>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:66px;height:31px;padding:0 11px;border:1px solid #9db8d0;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#edf5fc 100%);box-shadow:0 2px 6px rgba(11,58,99,.10);font-size:11px;font-weight:750;letter-spacing:.01em;color:var(--accent);cursor:pointer;user-select:none;white-space:nowrap;animation:whyPulse 2.4s ease-in-out infinite;transition:background var(--t-fast),border-color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast)}
+.q-why .why-mark{display:grid;place-items:center;width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;line-height:1}
 .q-why>summary::-webkit-details-marker{display:none}
-.q-why>summary::before{display:none!important;content:none!important;transform:none!important}
-.q-why[open]>summary,.q-why>summary:hover{background:var(--accent-bg);border-color:var(--accent-light)}
-.q-why .acc-body{position:absolute;z-index:20;right:0;top:32px;width:min(320px,calc(100vw - 54px));padding:12px 14px;background:#fff;border:1px solid var(--rule);border-radius:9px;box-shadow:var(--shadow-lg);font-size:12px;line-height:1.55}
+.q-why[open]>summary,.q-why>summary:hover{background:var(--accent-bg);border-color:var(--accent-light);box-shadow:0 3px 10px rgba(11,58,99,.18);animation:none}
+.q-why>summary:focus-visible{outline:3px solid #75a9d5;outline-offset:3px}
+.q-why .acc-body{position:absolute;z-index:20;right:0;top:39px;width:min(340px,calc(100vw - 42px));padding:13px 15px;background:#fff;border:1px solid var(--rule);border-radius:11px;box-shadow:var(--shadow-lg);font-size:12px;line-height:1.6}
 .q-why .acc-body p:last-child{margin-bottom:0}
+@keyframes whyPulse{0%,100%{box-shadow:0 2px 6px rgba(11,58,99,.10),0 0 0 0 rgba(45,122,181,0)}50%{box-shadow:0 3px 9px rgba(11,58,99,.15),0 0 0 4px rgba(45,122,181,.10)}}
+@media(prefers-reduced-motion:reduce){.q-why>summary{animation:none;transition:none}}
 
 /* ---------- Mobile ---------- */
 @media (max-width:560px){
@@ -529,6 +532,14 @@ footer b{color:var(--ink2);font-weight:650}
     </div>
 
     <div class="wizard">
+      <nav class="tab-nav" id="workflowTabs" aria-label="Analysis workflow sections">
+        <button type="button" data-tab="context">Context</button>
+        <button type="button" data-tab="design">Design</button>
+        <button type="button" data-tab="measures">Measures</button>
+        <button type="button" data-tab="condition">Data</button>
+        <button type="button" data-tab="inference">Inference</button>
+      </nav>
+      <p class="progress-caption" id="progressCaption">Loading questionnaire steps…</p>
       <div class="step-strip" id="stepStrip" role="progressbar" aria-label="Questionnaire progress"></div>
       <div class="q-stage">
         <div class="q-card" id="qCard">
@@ -540,12 +551,13 @@ footer b{color:var(--ink2);font-weight:650}
             <div class="q-title-row">
               <h2 class="q-text" id="qText">Research domain</h2>
               <details class="acc q-why" id="qAcc">
-                <summary aria-label="Why this matters" title="Why this matters">?</summary>
+                <summary aria-label="Why this matters" title="Why this matters"><span class="why-mark" aria-hidden="true">?</span><span>Why?</span></summary>
                 <div class="acc-body" id="qWhy"></div>
               </details>
             </div>
             <p class="q-help" id="qHelp"></p>
           </div>
+          <div class="gate" id="gateMsg" role="alert" aria-live="assertive" hidden></div>
           <div class="q-body" id="qBody"></div>
           <div class="q-foot">
             <button type="button" class="btn ghost" id="btnBack" style="visibility:hidden">← Back</button>
@@ -553,7 +565,6 @@ footer b{color:var(--ink2);font-weight:650}
             <span class="hint" id="footHint"></span>
             <button type="button" class="btn primary" id="btnNext">Next →</button>
           </div>
-          <div class="gate" id="gateMsg" hidden></div>
         </div>
       </div>
     </div>
@@ -570,7 +581,7 @@ footer b{color:var(--ink2);font-weight:650}
     <p><b>Scope.</b> This tool selects and explains statistical methodology. It is not a reporting checklist, a regulatory decision, or a substitute for a qualified statistician's review of the actual dataset.</p>
     <p><b>Privacy.</b> Every computation runs in this page. Nothing typed here is sent anywhere, stored, or logged; no dataset upload is requested or accepted.</p>
     <p><b>Interpretation.</b> Statistical significance is not clinical significance, association is not causation, SD is not SEM, and a p-value is not the probability that a hypothesis is true.</p>
-    <p class="noprint">Version 6.7 · security-hardened evidence-informed single-file build · no external dependencies, fonts, scripts or trackers.</p>
+    <p class="noprint">Version 6.9 · refined accessible interface and clinical-methodology review · no external dependencies, fonts, scripts or trackers.</p>
   </div>
 </footer>
 
@@ -2071,10 +2082,12 @@ function buildTemplate(s, d, r){
 (function(){
   var style = document.createElement("style");
   style.textContent = `
-    .tab-nav{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;
-      scrollbar-width:thin;padding:2px 0 8px;margin:0 0 8px;scrollbar-gutter:stable}
-    .tab-nav button{flex:0 0 auto;border:1px solid var(--rule);background:#fff;color:var(--ink2);
-      border-radius:7px;padding:6px 10px;font:600 10px/1.2 var(--font);cursor:pointer;white-space:nowrap}
+    .tab-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;overflow:visible;
+      padding:2px 0 5px;margin:0 0 5px;min-height:34px;position:relative;z-index:1}
+    .tab-nav button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;
+      min-width:82px;min-height:34px;border:1px solid var(--rule);background:#fff;color:var(--ink2);
+      border-radius:9px;padding:7px 10px;font:650 10px/1.2 var(--font);cursor:pointer;white-space:nowrap;
+      visibility:visible;opacity:1}
     .tab-nav button[aria-current="step"]{background:var(--accent-bg);border-color:var(--accent-light);color:var(--accent)}
     .tab-nav button[aria-disabled="true"]{opacity:.55}
     .tab-nav .state{font-size:9px;margin-left:4px;color:var(--ink3)}
@@ -2090,21 +2103,19 @@ function buildTemplate(s, d, r){
     .guideline-group p{font-size:10px;color:var(--ink2);margin:2px 0}
     .ref-url{font-size:9px}
     .progress-caption{font-size:9px;color:var(--ink3);margin:0 0 7px}
-    @media(max-width:560px){.tab-nav button{padding:7px 9px}.tab-nav{margin-bottom:6px}}
+    @media(max-width:560px){.tab-nav button{padding:8px 7px;min-width:0;flex:1 1 28%;font-size:10px}.tab-nav{margin-bottom:7px}}
     @media(prefers-reduced-motion:reduce){.q-card,.sec,.step-dot{animation:none!important;transition:none!important}}
   `;
   document.head.appendChild(style);
 
   var strip = el("stepStrip");
-  var nav = document.createElement("nav");
-  nav.className = "tab-nav";
-  nav.id = "workflowTabs";
-  nav.setAttribute("aria-label","Analysis workflow sections");
-  strip.parentNode.insertBefore(nav, strip);
-  var progressCaption = document.createElement("p");
-  progressCaption.className = "progress-caption";
-  progressCaption.id = "progressCaption";
-  strip.parentNode.insertBefore(progressCaption, strip.nextSibling);
+  /* Keep workflow navigation in the static document markup. Creating it
+     dynamically made the steps disappear in some embedded/browser contexts. */
+  var nav = el("workflowTabs");
+  var progressCaption = el("progressCaption");
+  if (!nav || !progressCaption || !strip) {
+    throw new Error("Questionnaire navigation markup is missing.");
+  }
 
   function tabQuestions(tabId){
     return wizard.queue.filter(function(q){return q.tab===tabId;});
@@ -2121,8 +2132,9 @@ function buildTemplate(s, d, r){
     nav.innerHTML="";
     TABS.forEach(function(t){
       var qs=tabQuestions(t.id);
-      if(!qs.length) return;
       var b=document.createElement("button");
+      b.disabled = qs.length === 0;
+      b.setAttribute("aria-disabled", qs.length === 0 ? "true" : "false");
       b.type="button";
       b.dataset.tab=t.id;
       b.setAttribute("aria-current",t.id===active?"step":"false");
@@ -2206,16 +2218,17 @@ function buildTemplate(s, d, r){
     addModifyButton();
     var body=el("viewResult").querySelector(".res-body");
     if(body && !el("reportingStandards")){
-      var standard=(d.obj==="accuracy"?"STARD 2015":(d.obj==="metaanalysis"?"PRISMA 2020":(d.obj==="predict"?"TRIPOD":(d.trial?"CONSORT 2025":(d.observational?"STROBE":"SAMPL")))));
+      var standard=(d.obj==="accuracy"?"STARD 2015":(d.obj==="metaanalysis"?(s.metaEffect==="diagnostic"?"PRISMA-DTA":"PRISMA 2020"):(d.obj==="predict"?"TRIPOD":(d.trial?"CONSORT 2025":(d.observational?"STROBE":"SAMPL")))));
       var box=document.createElement("section");
       box.className="sec";box.id="reportingStandards";
       box.innerHTML='<div class="sec-h"><h3>Reporting standards and regulatory context</h3></div>'+
         '<p class="lead">These resources guide transparent reporting or regulatory interpretation; they do not select the statistical test and are not interchangeable with analytical methods.</p>'+
         '<div class="guideline-group"><strong>'+standard+(d.design==="cluster"&&d.trial?" (cluster-randomised extension)":"")+' · primary reporting framework</strong><p>Use the guideline appropriate to the study design and relevant extensions. Reporting guidance is not a design prescription or a quality score.</p></div>'+
+        (d.trial?'<div class="guideline-group"><strong>Trial protocol vs completed trial report</strong><p>Use SPIRIT 2025 when reporting a trial protocol and CONSORT 2025 for the completed randomised-trial report. The analysis method still needs a protocol-specific statistical analysis plan.</p></div>':'')+
         '<div class="guideline-group"><strong>SAMPL · statistical reporting</strong><p>General recommendations for clear reporting of statistical methods, estimates, uncertainty and results in biomedical manuscripts.</p></div>'+
         (d.interventional?'<div class="guideline-group"><strong>ICH E9 / E9(R1) · regulatory statistical principles</strong><p>Define the estimand, align the estimator, and plan sensitivity analyses. FDA/EMA implementation and product-specific requirements must be checked for the relevant jurisdiction.</p></div>':'')+
         '<div class="guideline-group"><strong>ASA statement on p-values · interpretation</strong><p>A p-value does not measure effect size, clinical importance, or the probability that a hypothesis is true.</p></div>'+
-        '<p class="sub">Official resources: <a href="https://www.equator-network.org/" target="_blank" rel="noopener noreferrer">EQUATOR Network</a> · <a href="https://www.strobe-statement.org/" target="_blank" rel="noopener noreferrer">STROBE</a> · <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener noreferrer">STARD</a> · <a href="https://www.consort-spirit.org/" target="_blank" rel="noopener noreferrer">CONSORT/SPIRIT</a> · <a href="https://www.prisma-statement.org/" target="_blank" rel="noopener noreferrer">PRISMA</a> · <a href="https://doi.org/10.1016/j.ijnurstu.2014.09.006" target="_blank" rel="noopener noreferrer">SAMPL</a> · <a href="https://ich.org/guidelines/e9-r1/" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a> · <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents" target="_blank" rel="noopener noreferrer">FDA guidance</a> · <a href="https://www.ema.europa.eu/en" target="_blank" rel="noopener noreferrer">EMA</a>.</p>';
+        '<p class="sub">Official resources: <a href="https://www.equator-network.org/" target="_blank" rel="noopener noreferrer">EQUATOR Network</a> · <a href="https://www.strobe-statement.org/" target="_blank" rel="noopener noreferrer">STROBE</a> · <a href="https://doi.org/10.1136/bmj.h5527" target="_blank" rel="noopener noreferrer">STARD</a> · <a href="https://www.consort-spirit.org/" target="_blank" rel="noopener noreferrer">CONSORT/SPIRIT</a> · <a href="https://www.prisma-statement.org/" target="_blank" rel="noopener noreferrer">PRISMA</a> · '+(d.obj==="metaanalysis"&&s.metaEffect==="diagnostic"?'<a href="https://www.prisma-statement.org/dta" target="_blank" rel="noopener noreferrer">PRISMA-DTA</a> · ':'')+'<a href="https://doi.org/10.1016/j.ijnurstu.2014.09.006" target="_blank" rel="noopener noreferrer">SAMPL</a> · <a href="https://ich.org/guidelines/e9-r1/" target="_blank" rel="noopener noreferrer">ICH E9(R1)</a> · <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents" target="_blank" rel="noopener noreferrer">FDA guidance</a> · <a href="https://www.ema.europa.eu/en" target="_blank" rel="noopener noreferrer">EMA</a>.</p>';
       body.appendChild(box);
     }
   };
@@ -2836,6 +2849,22 @@ function buildTemplate(s, d, r){
     return r;
   };
 
+  /* Render validation messages inside the wizard; never use browser-native alert dialogs. */
+  function showInlineError(message){
+    var host=el("gateMsg");
+    if(!host) return;
+    host.textContent="";
+    var heading=document.createElement("strong");
+    heading.textContent="Please review this study detail";
+    var body=document.createElement("p");
+    body.textContent=String(message||"Check the selected answers and try again.");
+    body.style.margin="3px 0 0";
+    host.appendChild(heading);
+    host.appendChild(body);
+    host.hidden=false;
+    host.scrollIntoView({behavior:window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+  }
+
   /* Guardrails applied after the primary branch. */
   var oldRunAnalysis=runAnalysis;
   runAnalysis=function(){
@@ -2844,44 +2873,44 @@ function buildTemplate(s, d, r){
     var activeInferentialQuestion=activeIds.indexOf("question")>=0?s.question:null;
     var activeBioequiv=activeIds.indexOf("bioequiv")>=0 && s.bioequiv==="yes";
     if(s.objective==="prevalence" && s.design==="casecontrol"){
-      alert("A case-control sample is selected by outcome and cannot directly estimate population prevalence. Use a representative cohort/cross-sectional sampling frame or a valid external weighting strategy.");
+      showInlineError("A case-control sample is selected by outcome and cannot directly estimate population prevalence. Use a representative cohort/cross-sectional sampling frame or a valid external weighting strategy.");
       var pv=wizard.queue.findIndex(function(q){return q.id==="design";});if(pv>=0){wizard.idx=pv;renderQ();}return;
     }
     if(s.design==="casecontrol" && s.objective==="compare" && s.groups!=="2"){
-      alert("A case-control comparison requires cases and controls. Confirm that both groups are represented in the sampling design.");
+      showInlineError("A case-control comparison requires cases and controls. Confirm that both groups are represented in the sampling design.");
       var cc=wizard.queue.findIndex(function(q){return q.id==="groups";});if(cc>=0){wizard.idx=cc;renderQ();}return;
     }
     if(s.design==="singlearm" && s.objective==="compare" && s.groups!=="1"){
-      alert("A single-arm intervention has one group. If you have multiple allocated arms, select the appropriate parallel-group trial design.");
+      showInlineError("A single-arm intervention has one group. If you have multiple allocated arms, select the appropriate parallel-group trial design.");
       var sa=wizard.queue.findIndex(function(q){return q.id==="groups";});if(sa>=0){wizard.idx=sa;renderQ();}return;
     }
     if((s.design==="rct" || (s.design==="cluster"&&s.clusterRandomized==="yes")) && s.objective==="compare" && s.groups==="1"){
-      alert("A parallel or cluster-randomised trial needs at least two allocated groups for a between-group comparison. Check the design and group count.");
+      showInlineError("A parallel or cluster-randomised trial needs at least two allocated groups for a between-group comparison. Check the design and group count.");
       var rg=wizard.queue.findIndex(function(q){return q.id==="groups";});if(rg>=0){wizard.idx=rg;renderQ();}return;
     }
     var timeToEventObjective=s.objective==="survival"||(activeIds.indexOf("outcome")>=0&&s.outcome==="tte");
     if(timeToEventObjective && ["casecontrol","crosssectional","bench","review","crossover"].indexOf(s.design)>=0){
-      alert("This design does not map safely to the general time-to-event pathway. Risk-set sampled case-control data, repeated crossover events and secondary-synthesis designs require a specialised survival-analysis plan.");
+      showInlineError("This design does not map safely to the general time-to-event pathway. Risk-set sampled case-control data, repeated crossover events and secondary-synthesis designs require a specialised survival-analysis plan.");
       var sd=wizard.queue.findIndex(function(q){return q.id==="design";});if(sd>=0){wizard.idx=sd;renderQ();}return;
     }
     if(s.objective==="survival" && s.outcome!=="tte"){
-      alert("A time-to-event objective requires a time-to-event outcome with a defined time origin, event and censoring rule. Please correct the outcome scale.");
+      showInlineError("A time-to-event objective requires a time-to-event outcome with a defined time origin, event and censoring rule. Please correct the outcome scale.");
       var ox=wizard.queue.findIndex(function(q){return q.id==="outcome";});if(ox>=0){wizard.idx=ox;renderQ();}return;
     }
     if(s.objective==="predict" && s.predictionStage==="unsure"){
-      alert("Specify whether you are developing, externally validating or updating a prediction model. These tasks require different analyses.");
+      showInlineError("Specify whether you are developing, externally validating or updating a prediction model. These tasks require different analyses.");
       var ps=wizard.queue.findIndex(function(q){return q.id==="predictionStage";});if(ps>=0){wizard.idx=ps;renderQ();}return;
     }
     if(s.objective==="metaanalysis" && (!s.metaEffect || s.metaEffect==="unsure")){
-      alert("Specify the effect measure being synthesised before selecting a meta-analysis model.");
+      showInlineError("Specify the effect measure being synthesised before selecting a meta-analysis model.");
       var me=wizard.queue.findIndex(function(q){return q.id==="metaEffect";});if(me>=0){wizard.idx=me;renderQ();}return;
     }
     if(activeIds.indexOf("clusterRandomized")>=0 && s.design==="cluster" && s.clusterRandomized==="unsure"){
-      alert("Confirm whether clusters were randomised or observationally sampled. This changes the design classification and reporting guidance.");
+      showInlineError("Confirm whether clusters were randomised or observationally sampled. This changes the design classification and reporting guidance.");
       var cr=wizard.queue.findIndex(function(q){return q.id==="clusterRandomized";});if(cr>=0){wizard.idx=cr;renderQ();}return;
     }
     if(s.unit==="unsure" && activeIds.indexOf("unit")>=0){
-      alert("The observation structure is not yet known. Confirm whether observations are independent, paired, repeated or clustered before selecting a test.");
+      showInlineError("The observation structure is not yet known. Confirm whether observations are independent, paired, repeated or clustered before selecting a test.");
       var ix=wizard.queue.findIndex(function(q){return q.id==="unit";});
       if(ix>=0){wizard.idx=ix;renderQ();}
       return;
@@ -2893,25 +2922,25 @@ function buildTemplate(s, d, r){
     });
     if(unresolved){
       var uq=QBYID[unresolved];
-      alert("A key study feature is uncertain ("+uq.label+"). The advisor will not force a statistical recommendation. Check the protocol, data dictionary or study team and then update this answer.");
+      showInlineError("A key study feature is uncertain ("+uq.label+"). The advisor will not force a statistical recommendation. Check the protocol, data dictionary or study team and then update this answer.");
       var ui=wizard.queue.findIndex(function(q){return q.id===unresolved;});
       if(ui>=0){wizard.idx=ui;renderQ();}
       return;
     }
     if(activeIds.indexOf("clusters")>=0 && (s.unit==="cluster"||s.unit==="nested"||s.design==="cluster") && s.clusters==="unsure"){
-      alert("The number of independent clusters is essential for valid uncertainty estimates. Confirm the number of clusters before proceeding.");
+      showInlineError("The number of independent clusters is essential for valid uncertainty estimates. Confirm the number of clusters before proceeding.");
       var ci=wizard.queue.findIndex(function(q){return q.id==="clusters";});
       if(ci>=0){wizard.idx=ci;renderQ();}
       return;
     }
     if(activeIds.indexOf("timepoints")>=0 && (s.unit==="repeated"||s.unit==="nested") && s.timepoints==="unsure"){
-      alert("Confirm the number of measurement occasions before selecting a repeated-measures model.");
+      showInlineError("Confirm the number of measurement occasions before selecting a repeated-measures model.");
       var ti=wizard.queue.findIndex(function(q){return q.id==="timepoints";});
       if(ti>=0){wizard.idx=ti;renderQ();}
       return;
     }
     if((activeInferentialQuestion==="noninferiority"||activeInferentialQuestion==="equivalence") && s.margin!=="yes"){
-      alert("A non-inferiority or equivalence analysis cannot be recommended without a prospectively justified clinical margin. Please revise the margin response.");
+      showInlineError("A non-inferiority or equivalence analysis cannot be recommended without a prospectively justified clinical margin. Please revise the margin response.");
       var mi=wizard.queue.findIndex(function(q){return q.id==="margin";});
       if(mi>=0){wizard.idx=mi;renderQ();}
       return;
@@ -2921,24 +2950,24 @@ function buildTemplate(s, d, r){
       var marginMatch=marginText.match(/^([0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)\s+(.+)$/);
       var marginNumber=marginMatch?parseFloat(marginMatch[1].replace(",",".")):NaN;
       if(!isFinite(marginNumber)||marginNumber<=0||!marginMatch[2].trim()){
-        alert("Enter the positive numerical margin and its units. Without the actual prespecified margin, the decision boundary cannot be evaluated.");
+        showInlineError("Enter the positive numerical margin and its units. Without the actual prespecified margin, the decision boundary cannot be evaluated.");
         var mvi=wizard.queue.findIndex(function(q){return q.id==="marginValue";});
         if(mvi>=0){wizard.idx=mvi;renderQ();}
         return;
       }
       if(activeInferentialQuestion==="noninferiority" && !s.marginDirection){
-        alert("Specify which direction is clinically better before orienting the non-inferiority hypothesis.");
+        showInlineError("Specify which direction is clinically better before orienting the non-inferiority hypothesis.");
         var mdi=wizard.queue.findIndex(function(q){return q.id==="marginDirection";});
         if(mdi>=0){wizard.idx=mdi;renderQ();}
         return;
       }
       if(s.outcome!=="continuous" || (s.design!=="crossover" && s.groups!=="2") || ["rct","crossover"].indexOf(s.design)<0 || (s.unit!=="indep" && s.unit!=="paired")){
-        alert("This general advisor cannot safely select a non-inferiority/equivalence model for this outcome or design. Specialist statistical input is required for binary, survival, clustered, multi-arm or other specialised estimands.");
+        showInlineError("This general advisor cannot safely select a non-inferiority/equivalence model for this outcome or design. Specialist statistical input is required for binary, survival, clustered, multi-arm or other specialised estimands.");
         return;
       }
     }
     if(activeBioequiv){
-      alert("Bioequivalence requires a prespecified pharmacokinetic protocol, analytes and PK endpoints (typically including AUC and Cmax), sequence/period structure, log-scale model and jurisdiction-specific acceptance criteria. This advisor does not infer these details; obtain a specialist PK/statistical analysis plan.");
+      showInlineError("Bioequivalence requires a prespecified pharmacokinetic protocol, analytes and PK endpoints (typically including AUC and Cmax), sequence/period structure, log-scale model and jurisdiction-specific acceptance criteria. This advisor does not infer these details; obtain a specialist PK/statistical analysis plan.");
       return;
     }
     var d=derive(s);
@@ -3075,7 +3104,7 @@ function buildTemplate(s, d, r){
 
 
 /* ============================================================
-   6.0 SCIENTIFIC ROBUSTNESS & PLANNING LAYER
+   6.8 SCIENTIFIC ROBUSTNESS & PLANNING LAYER
    Explicit assumptions, transparent approximations, calculators.
    ============================================================ */
 (function(){
