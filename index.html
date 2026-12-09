@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Deterministic statistical methodology advisor for clinical research. One question at a time, no data upload.">
+<title>Statistical Method Advisor · ClinicalSci</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3a63'/%3E%3Ctext x='16' y='23' font-family='Helvetica,Arial' font-size='18' font-weight='bold' fill='white' text-anchor='middle'%3E%CE%A3%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   CLINICAL STATS ADVISOR — SINGLE-QUESTION WIZARD
+   iPhone-style toggles · progress ring · accordion · no scroll
+   ============================================================ */
+:root{
+  --bg:#f0f2f5;
+  --card:#ffffff;
+  --ink:#0b1a2b;
+  --ink2:#3b4f63;
+  --ink3:#6b7f93;
+  --ink4:#a0b0c0;
+  --rule:#dde4ec;
+  --rule2:#ecf0f5;
+  --accent:#0b3a63;
+  --accent-mid:#1a5a8a;
+  --accent-light:#2d7ab5;
+  --accent-bg:#e8f0f8;
+  --accent-glow:rgba(11,58,99,.12);
+  --ok:#1a7f4b;
+  --ok-bg:#e9f7ef;
+  --warn:#7a5800;
+  --warn-bg:#fdf8e8;
+  --warn-rule:#e0cd9a;
+  --err:#8b1f1f;
+  --err-bg:#fcf0ef;
+  --r:10px;
+  --r-sm:6px;
+  --shadow-sm:0 1px 2px rgba(11,26,43,.05);
+  --shadow:0 2px 8px rgba(11,26,43,.07), 0 1px 3px rgba(11,26,43,.04);
+  --shadow-lg:0 8px 30px rgba(11,26,43,.10), 0 3px 10px rgba(11,26,43,.05);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --t-fast:140ms;
+  --t-med:220ms;
+  --t-slow:380ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:13.5px/1.5 var(--font);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,h5{margin:0;font-weight:650;letter-spacing:-.014em;line-height:1.25}
+p{margin:0 0 .4em}
+ul,ol{margin:0 0 .4em;padding-left:1.1em}
+li{margin:.1em 0}
+a{color:var(--accent-mid);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd,samp,pre{font-family:var(--mono);font-size:.9em}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:6px 10px;z-index:60;border-radius:var(--r-sm);font-size:12px}
+.skip:focus{left:6px;top:6px;outline:2px solid var(--accent)}
+:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px}
+
+/* ---------- Top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--rule);
+}
+.top-in{
+  display:flex;align-items:center;gap:12px;
+  min-height:50px;padding:5px 0;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex-shrink:0}
+.mark{
+  display:grid;place-items:center;width:28px;height:28px;
+  background:linear-gradient(145deg,var(--accent),var(--accent-light));
+  color:#fff;font-weight:700;font-size:15px;line-height:1;border-radius:8px;
+  box-shadow:0 2px 6px rgba(11,58,99,.3);
+  letter-spacing:-.02em;
+}
+.bt{display:flex;flex-direction:column;min-width:0}
+.bt strong{font-size:12.5px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--accent)}
+.bs{font-size:8.5px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+
+/* ---------- Progress ring ---------- */
+.ring-wrap{position:relative;width:32px;height:32px;flex-shrink:0}
+.ring{transform:rotate(-90deg);width:32px;height:32px}
+.ring-bg{fill:none;stroke:var(--rule2);stroke-width:3}
+.ring-fill{fill:none;stroke:var(--accent-light);stroke-width:3;stroke-linecap:round;
+  transition:stroke-dashoffset var(--t-slow) var(--ease), stroke var(--t-med) var(--ease)}
+.ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+
+/* ---------- iPhone-style buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:0;background:var(--rule2);color:var(--ink2);
+  padding:9px 16px;font:inherit;font-size:13px;font-weight:600;
+  border-radius:12px;cursor:pointer;
+  transition:all var(--t-fast) var(--ease);
+  -webkit-tap-highlight-color:transparent;
+  line-height:1.2;white-space:nowrap;
+  box-shadow:var(--shadow-sm);
+}
+.btn:hover{background:var(--rule);box-shadow:var(--shadow)}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.primary{
+  background:linear-gradient(145deg,var(--accent),var(--accent-mid));
+  color:#fff;box-shadow:0 2px 8px rgba(11,58,99,.25);
+}
+.btn.primary:hover{background:linear-gradient(145deg,#092f52,#165680);box-shadow:0 3px 12px rgba(11,58,99,.35)}
+.btn.primary:active{box-shadow:0 1px 4px rgba(11,58,99,.2)}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:none}
+.btn.ghost:hover{background:var(--accent-bg)}
+.btn.sm{padding:5px 10px;font-size:11px;border-radius:9px}
+.btn.pill{border-radius:99px;padding:9px 20px}
+
+/* ---------- Intro ---------- */
+.intro{max-width:60ch;margin:12px auto 0;text-align:center;padding:0 8px}
+.intro h1{font-size:15px;letter-spacing:-.018em;margin-bottom:3px;color:var(--accent)}
+.intro p{color:var(--ink2);font-size:11.5px;margin:0;line-height:1.45}
+.scope{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:7px 0 0;font-size:8.5px}
+.scope span{
+  border:1px solid var(--rule);background:#fff;color:var(--ink3);
+  padding:1px 7px;border-radius:10px;letter-spacing:.02em;font-weight:550;
+}
+
+/* ---------- WIZARD — single question, animated ---------- */
+.wizard{max-width:600px;margin:10px auto 20px;padding:0 16px;position:relative}
+
+/* step indicator strip */
+.step-strip{
+  display:flex;gap:0;margin-bottom:10px;
+  border-radius:var(--r-sm);overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.step-dot{
+  flex:1;height:4px;background:var(--rule2);
+  transition:background var(--t-med) var(--ease);
+  position:relative;
+}
+.step-dot.done{background:var(--ok)}
+.step-dot.active{background:var(--accent-light)}
+.step-dot.active::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+  animation:shimmer 1.8s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* question card — single, animated */
+.q-stage{position:relative;min-height:280px}
+.q-card{
+  background:var(--card);
+  border-radius:var(--r);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  transition:box-shadow var(--t-med) var(--ease);
+}
+.q-card:hover{box-shadow:0 10px 40px rgba(11,26,43,.13), 0 4px 14px rgba(11,26,43,.06)}
+
+/* question header */
+.q-head{
+  padding:18px 20px 14px;
+  background:linear-gradient(180deg,#fcfdfe,#f6f8fb);
+  border-bottom:1px solid var(--rule2);
+  position:relative;
+}
+.q-head::after{
+  content:"";position:absolute;bottom:0;left:20px;right:20px;height:2px;
+  background:linear-gradient(90deg,var(--accent-light),transparent);
+  border-radius:2px;
+}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.q-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-bg);
+  padding:3px 9px;border-radius:12px;
+}
+.q-num{font-size:10px;color:var(--ink4);font-weight:650;margin-left:auto;letter-spacing:.03em}
+.q-text{font-size:16px;font-weight:700;letter-spacing:-.018em;line-height:1.3;color:var(--ink);margin-bottom:2px}
+.q-help{font-size:11.5px;color:var(--ink2);line-height:1.45;margin:0}
+
+/* accordion "why" */
+.acc{
+  margin-top:10px;
+  border-radius:var(--r-sm);
+  overflow:hidden;
+  background:var(--accent-bg);
+  transition:max-height var(--t-med) var(--ease);
+}
+.acc summary{
+  cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;font-size:11px;font-weight:600;color:var(--accent-mid);
+  transition:background var(--t-fast) var(--ease);
+  user-select:none;
+}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{
+  content:"";width:14px;height:14px;flex-shrink:0;
+  background:var(--accent-mid);border-radius:50%;
+  display:grid;place-items:center;
+  color:#fff;font-size:9px;font-weight:800;
+  transition:transform var(--t-med) var(--spring);
+  /* use a mask so we can put "?" */
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='18' font-family='Arial' font-size='16' font-weight='bold' fill='black' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E") center/12px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext x='12' y='18' font-family='Arial' font-size='16' font-weight='bold' fill='black' text-anchor='middle'%3E?%3C/text%3E%3C/svg%3E") center/12px no-repeat;
+  background-color:var(--accent-mid);
+}
+.acc[open] summary::before{transform:rotate(90deg)}
+.acc summary:hover{background:rgba(11,58,99,.06)}
+.acc-body{
+  padding:0 12px 10px 30px;
+  font-size:11px;line-height:1.5;color:var(--ink2);
+  animation:slideDown var(--t-med) var(--ease);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.acc-body p{margin:0 0 .35em}
+.acc-body p:last-child{margin:0}
+
+/* option list — iPhone toggle style */
+.q-body{padding:14px 20px 4px}
+
+/* text input */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.field>label{font-size:11px;font-weight:650;color:var(--ink2)}
+textarea,input[type=text]{
+  width:100%;border:1.5px solid var(--rule);background:#fff;color:var(--ink);
+  padding:10px 12px;font:inherit;font-size:13px;border-radius:10px;
+  transition:border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  resize:vertical;
+}
+textarea{min-height:64px;line-height:1.45}
+textarea:focus,input:focus{border-color:var(--accent-light);outline:none;box-shadow:0 0 0 4px var(--accent-glow)}
+textarea::placeholder{color:var(--ink4)}
+
+/* Toggle rows */
+.tgl-list{display:flex;flex-direction:column;gap:6px}
+.tgl{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 12px;
+  border:1.5px solid var(--rule);background:#fff;
+  border-radius:10px;cursor:pointer;
+  transition:all var(--t-fast) var(--ease);
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+}
+.tgl:hover{border-color:#b8c8d8;background:#fcfdff}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl-txt{flex:1;min-width:0}
+.tgl-t{display:block;font-size:12.5px;font-weight:650;line-height:1.3;color:var(--ink);margin-bottom:1px}
+.tgl-h{display:block;font-size:10.5px;color:var(--ink2);line-height:1.38}
+.tgl-x{display:block;font-size:10px;color:var(--ink3);line-height:1.35;margin-top:2px;font-style:italic}
+.tgl-x b{font-weight:650;color:var(--ink4);font-style:normal}
+
+/* iPhone toggle switch */
+.sw{
+  position:relative;flex-shrink:0;width:44px;height:26px;
+  background:var(--rule);border-radius:99px;
+  transition:background var(--t-med) var(--ease);
+  margin-top:1px;
+}
+.sw::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);
+  transition:transform var(--t-med) var(--spring);
+}
+.tgl input:checked ~ .sw{background:var(--accent-light)}
+.tgl input:checked ~ .sw::after{transform:translateX(18px)}
+.tgl:has(input:checked){border-color:var(--accent-light);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent-light)}
+.tgl:has(input:focus-visible){outline:2px solid var(--accent-light);outline-offset:2px}
+
+/* radio group (for mutually exclusive) — using toggle rows with a different indicator */
+.tgl.radio .sw{background:var(--rule);border-radius:50%;width:24px;height:24px}
+.tgl.radio .sw::after{width:12px;height:12px;top:6px;left:6px;background:transparent;box-shadow:none;border:2px solid var(--ink4);box-sizing:border-box}
+.tgl.radio input:checked ~ .sw{background:var(--accent-light)}
+.tgl.radio input:checked ~ .sw::after{background:#fff;border:0;transform:none}
+
+/* bottom nav */
+.q-foot{
+  display:flex;align-items:center;gap:8px;
+  padding:12px 20px 16px;
+  background:var(--card);
+  border-top:1px solid var(--rule2);
+}
+.q-foot .spacer{flex:1}
+.q-foot .hint{font-size:10px;color:var(--ink3);max-width:180px;line-height:1.3}
+.q-foot .hint.warn{color:var(--warn);font-weight:600}
+
+/* gate message */
+.gate{
+  margin:0 20px 12px;border:1.5px solid var(--warn-rule);background:var(--warn-bg);
+  padding:8px 10px;font-size:11px;color:#5a4000;border-radius:10px;
+  animation:slideDown var(--t-med) var(--ease);
+}
+.gate b{display:block;font-weight:700;margin-bottom:2px;font-size:11px}
+.gate ul{margin:0;padding-left:14px;font-size:10.5px}
+
+/* ---------- RESULTS ---------- */
+.res{max-width:600px;margin:10px auto 20px;padding:0 16px}
+.res-card{
+  background:var(--card);border-radius:var(--r);box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.res-head{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:14px 20px;border-bottom:1px solid var(--rule2);
+  background:linear-gradient(180deg,#fcfdfe,#f6f8fb);
+}
+.res-head h2{font-size:15px;letter-spacing:-.018em;color:var(--accent)}
+.res-head .sub{font-size:10px;color:var(--ink3);width:100%;margin:0}
+.res-head .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.res-body{padding:0 20px 16px}
+.sec{padding:12px 0;border-bottom:1px solid var(--rule2);animation:fadeIn var(--t-med) var(--ease)}
+.sec:last-child{border-bottom:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-h{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.sec-h h3{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.sec-h .sh-note{font-size:10px;color:var(--ink4);margin-left:auto;font-weight:400}
+.lead{font-size:12px;color:var(--ink2);max-width:80ch;line-height:1.5}
+.pri{
+  border:1.5px solid var(--rule);border-left:3px solid var(--accent-light);
+  padding:12px 14px;background:linear-gradient(180deg,#fcfdfe,#f5f8fb);
+  border-radius:var(--r-sm);
+}
+.pri h4{font-size:14px;letter-spacing:-.014em;color:var(--accent);margin-bottom:2px}
+.pri .purpose{font-size:11.5px;color:var(--ink2);margin:0;line-height:1.45}
+.pri .est{
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--rule2);
+  font-size:11px;display:grid;gap:2px;grid-template-columns:auto 1fr;column-gap:8px;
+}
+.pri .est dt{color:var(--ink3);font-size:9px;letter-spacing:.04em;text-transform:uppercase;padding-top:1px;font-weight:650}
+.pri .est dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{
+  border:1px solid var(--rule);background:#fff;padding:2px 8px;
+  font-size:10px;color:var(--ink2);border-radius:12px;
+}
+.chip b{color:var(--ink);font-weight:650}
+.why-list{list-style:none;padding:0;margin:0}
+.why-list li{position:relative;padding:0 0 5px 12px;font-size:11px;color:var(--ink2);max-width:82ch;line-height:1.45}
+.why-list li::before{content:"";position:absolute;left:0;top:.55em;width:4px;height:1.5px;background:var(--accent-light);border-radius:1px}
+.why-list li b{color:var(--ink);font-weight:650}
+.tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+.tbl caption{caption-side:top;text-align:left;font-size:9.5px;color:var(--ink3);padding-bottom:4px}
+.tbl th{text-align:left;font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-weight:700;border-bottom:1.5px solid var(--rule);padding:4px 8px 4px 0;vertical-align:bottom}
+.tbl td{border-bottom:1px solid var(--rule2);padding:5px 8px 5px 0;vertical-align:top;color:var(--ink2)}
+.tbl td:first-child{color:var(--ink);font-weight:600;width:32%}
+.tbl tr:last-child td{border-bottom:0}
+.warnbox{border:1.5px solid var(--warn-rule);background:var(--warn-bg);padding:8px 10px;font-size:10.5px;color:#5a4000;border-radius:var(--r-sm);line-height:1.45}
+.warnbox ul{margin:2px 0 0}
+.alert{
+  display:grid;grid-template-columns:1fr;gap:1px;
+  border:1px solid var(--rule);border-left:3px solid var(--warn);
+  padding:7px 10px;margin-bottom:6px;background:#fff;font-size:10.5px;
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+}
+.alert.sev-high{border-left-color:var(--err);background:var(--err-bg);border-color:var(--err-rule)}
+.alert.sev-info{border-left-color:var(--accent-light)}
+.alert .at{font-weight:700;font-size:10.5px}
+.alert .ab{color:var(--ink2)}
+.alert.sev-high .ab{color:#6f1a1a}
+.tpl{
+  background:#f7f8fa;border:1px solid var(--rule);padding:9px 11px;
+  font-size:10.5px;line-height:1.55;color:#252b31;overflow-x:auto;
+  white-space:pre-wrap;margin:0;border-radius:10px;
+}
+.tpl em{background:#fff7d0;font-style:normal;border-bottom:1px solid #e4cf85;padding:0 1px;border-radius:2px}
+.trace{list-style:none;margin:0;padding:0;counter-reset:tr}
+.trace li{position:relative;padding:2px 0 2px 18px;font-size:10.5px;color:var(--ink2);counter-increment:tr;line-height:1.4}
+.trace li::before{content:counter(tr);position:absolute;left:0;top:4px;font-size:8.5px;color:var(--ink3);border:1px solid var(--rule);width:13px;height:13px;display:grid;place-items:center;line-height:1;background:#fff;border-radius:50%;font-weight:650}
+.trace li b{color:var(--ink);font-weight:650}
+.trace li .ar{color:var(--accent-mid)}
+.refs{list-style:none;margin:0;padding:0;font-size:10px;color:var(--ink2)}
+.refs li{padding:0 0 4px 18px;position:relative;line-height:1.4}
+.refs li .n{position:absolute;left:0;top:0;color:var(--ink3);font-size:9px;min-width:14px;font-weight:600}
+.refs li .tag{font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--rule);padding:0 3px;margin-left:3px;border-radius:3px}
+.refs a{word-break:break-word}
+.viz-frame{border:1px solid var(--rule);background:#fff;border-radius:var(--r-sm);padding:10px;margin:4px 0}
+.viz-frame svg{display:block;width:100%;height:auto;max-height:130px}
+.viz-caption{font-size:9px;color:var(--ink3);margin-top:4px;text-align:center;font-style:italic}
+.sub{font-size:10px;color:var(--ink3)}
+[hidden]{display:none !important}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--rule);background:#fff;padding:12px 0 20px;font-size:9.5px;color:var(--ink3)}
+footer p{margin:0 0 3px;max-width:92ch;line-height:1.45}
+footer b{color:var(--ink2);font-weight:650}
+
+/* ---------- Mobile ---------- */
+@media (max-width:560px){
+  .wrap{padding:0 10px}
+  .top-in{flex-wrap:wrap;gap:4px 8px}
+  .top-actions{margin-left:auto}
+  .wizard,.res{padding:0 10px}
+  .q-head{padding:14px 14px 12px}
+  .q-body{padding:12px 14px 2px}
+  .q-foot{padding:10px 14px 14px;flex-wrap:wrap}
+  .q-foot .hint{display:none}
+  .q-text{font-size:15px}
+  .res-head,.res-body{padding-left:14px;padding-right:14px}
+  .tbl td:first-child{width:auto}
+  .btn{padding:8px 14px;font-size:12px}
+  .intro h1{font-size:13.5px}
+  .intro p{font-size:10.5px}
+  .scope{font-size:8px}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  .top,.q-foot,.res-head .acts,footer .noprint{display:none}
+  body{background:#fff;font-size:9pt}
+  .q-card,.res-card{border:0;box-shadow:none}
+  .sec{break-inside:avoid}
+  a{color:#000;text-decoration:none}
+}
+
+/* ---------- Slide animation for question transition ---------- */
+.q-card.leaving{animation:slideOut var(--t-med) var(--ease) forwards}
+.q-card.entering{animation:slideIn var(--t-med) var(--ease) forwards}
+@keyframes slideOut{to{opacity:0;transform:translateX(-30px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">&Sigma;</span>
+      <span class="bt">
+        <strong>Statistical Method Advisor</strong>
+        <span class="bs">Clinical &amp; biomedical research</span>
+      </span>
+    </div>
+    <div class="top-actions">
+      <div class="ring-wrap" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 32 32">
+          <circle class="ring-bg" cx="16" cy="16" r="13"/>
+          <circle class="ring-fill" id="ringFill" cx="16" cy="16" r="13"
+            stroke-dasharray="81.68" stroke-dashoffset="81.68"/>
+        </svg>
+        <span class="ring-txt" id="ringTxt">0</span>
+      </div>
+      <button type="button" class="btn primary sm" id="btnAnalyze" disabled title="Answer all required questions to run the analysis">Analyze</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============================================================
+       WIZARD VIEW — single question, animated
+       ============================================================ -->
+  <section id="viewAsk" aria-label="Questionnaire">
+    <div class="intro">
+      <h1>Which statistical method fits this study?</h1>
+      <p>A deterministic rule set returns one primary method, the alternatives it rejected, assumptions to check and manuscript-ready reporting text.</p>
+      <div class="scope">
+        <span>No data upload</span><span>No server</span><span>No AI dependency</span><span>Reproducible logic</span>
+      </div>
+    </div>
+
+    <div class="wizard">
+      <div class="step-strip" id="stepStrip" role="progressbar" aria-label="Questionnaire progress"></div>
+      <div class="q-stage">
+        <div class="q-card" id="qCard">
+          <div class="q-head">
+            <div class="q-meta">
+              <span class="q-badge" id="qBadge">Step 1 · Context</span>
+              <span class="q-num" id="qNum">1 / 5</span>
+            </div>
+            <h2 class="q-text" id="qText">Research domain</h2>
+            <p class="q-help" id="qHelp"></p>
+            <details class="acc" id="qAcc">
+              <summary>Why this matters</summary>
+              <div class="acc-body" id="qWhy"></div>
+            </details>
+          </div>
+          <div class="q-body" id="qBody"></div>
+          <div class="q-foot">
+            <button type="button" class="btn ghost" id="btnBack" style="visibility:hidden">← Back</button>
+            <span class="spacer"></span>
+            <span class="hint" id="footHint"></span>
+            <button type="button" class="btn primary" id="btnNext">Next →</button>
+          </div>
+          <div class="gate" id="gateMsg" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       RESULTS VIEW
+       ============================================================ -->
+  <section id="viewResult" class="res" hidden aria-live="polite" aria-label="Analysis results"></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Scope.</b> This tool selects and explains statistical methodology. It is not a reporting checklist, a regulatory decision, or a substitute for a qualified statistician's review of the actual dataset.</p>
+    <p><b>Privacy.</b> Every computation runs in this page. Nothing typed here is sent anywhere, stored, or logged; no dataset upload is requested or accepted.</p>
+    <p><b>Interpretation.</b> Statistical significance is not clinical significance, association is not causation, SD is not SEM, and a p-value is not the probability that a hypothesis is true.</p>
+    <p class="noprint">Version 4.0 · single-file build · no external dependencies, fonts, scripts or trackers.</p>
+  </div>
+</footer>
+
+<script>
+/* CORE-START */
+"use strict";
+
+/* ============================================================
+   1. REFERENCE LIBRARY
+   ============================================================ */
+var REFS = {
+  lang2015:{a:"Lang TA, Altman DG.",t:"Basic statistical reporting for articles published in biomedical journals: the SAMPL guidelines.",j:"Int J Nurs Stud",y:2015,v:"52(1):5-9",kind:"R"},
+  schulz2010:{a:"Schulz KF, Altman DG, Moher D.",t:"CONSORT 2010 statement: updated guidelines for reporting parallel group randomised trials.",j:"BMJ",y:2010,v:"340:c332",kind:"R"},
+  vonelm2007:{a:"von Elm E, Altman DG, Egger M, et al.",t:"The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement.",j:"Ann Intern Med",y:2007,v:"147(8):573-577",kind:"R"},
+  bossuyt2015:{a:"Bossuyt PM, Reitsma JB, Bruns DE, et al.",t:"STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies.",j:"BMJ",y:2015,v:"351:h5527",kind:"R"},
+  page2021:{a:"Page MJ, McKenzie JE, Bossuyt PM, et al.",t:"The PRISMA 2020 statement: an updated guideline for reporting systematic reviews.",j:"BMJ",y:2021,v:"372:n71",kind:"R"},
+  collins2015:{a:"Collins GS, Reitsma JB, Altman DG, Moons KGM.",t:"Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis (TRIPOD): the TRIPOD statement.",j:"Ann Intern Med",y:2015,v:"162(1):55-63",kind:"R"},
+  percie2020:{a:"Percie du Sert N, Hurst V, Ahluwalia A, et al.",t:"The ARRIVE guidelines 2.0: updated guidelines for reporting animal research.",j:"PLoS Biol",y:2020,v:"18(7):e3000410",kind:"R"},
+  ichE9:{a:"International Council for Harmonisation.",t:"ICH E9: Statistical Principles for Clinical Trials (CPMP/ICH/363/96), Step 5.",j:"ICH",y:1998,v:"",kind:"G"},
+  ichE9R1:{a:"International Council for Harmonisation.",t:"ICH E9(R1): Addendum on Estimands and Sensitivity Analysis in Clinical Trials.",j:"ICH",y:2019,v:"Adopted 20 Nov 2019",kind:"G"},
+  fdaNI:{a:"U.S. Food and Drug Administration.",t:"Non-Inferiority Clinical Trials to Establish Effectiveness: Guidance for Industry.",j:"FDA",y:2016,v:"November 2016",kind:"G"},
+  fdaMulti:{a:"U.S. Food and Drug Administration.",t:"Multiple Endpoints in Clinical Trials: Guidance for Industry.",j:"FDA",y:2022,v:"October 2022",kind:"G"},
+  emaMissing:{a:"European Medicines Agency, CHMP.",t:"Guideline on Missing Data in Confirmatory Clinical Trials (EMA/CPMP/EWP/1776/99 Rev. 1).",j:"EMA",y:2010,v:"Effective 1 Jan 2011",kind:"G"},
+  wasserstein2016:{a:"Wasserstein RL, Lazar NA.",t:"The ASA statement on p-values: context, process, and purpose.",j:"Am Stat",y:2016,v:"70(2):129-133",kind:"M"},
+  wasserstein2019:{a:"Wasserstein RL, Schirm AL, Lazar NA.",t:"Moving to a world beyond \u201cp < 0.05\u201d.",j:"Am Stat",y:2019,v:"73(S1):1-19",kind:"M"},
+  altman1995:{a:"Altman DG, Bland JM.",t:"Absence of evidence is not evidence of absence.",j:"BMJ",y:1995,v:"311(7003):485",kind:"M"},
+  altman1995b:{a:"Altman DG, Bland JM.",t:"Statistics notes: the normal distribution.",j:"BMJ",y:1995,v:"310(6975):298",kind:"M"},
+  bland1986:{a:"Bland JM, Altman DG.",t:"Statistical methods for assessing agreement between two methods of clinical measurement.",j:"Lancet",y:1986,v:"1(8476):307-310",kind:"M"},
+  bland1999:{a:"Bland JM, Altman DG.",t:"Measuring agreement in method comparison studies.",j:"Stat Methods Med Res",y:1999,v:"8(2):135-160",kind:"M"},
+  bland2007:{a:"Bland JM, Altman DG.",t:"Agreement between methods of measurement with multiple observations per individual.",j:"J Biopharm Stat",y:2007,v:"17(4):571-582",kind:"M"},
+  cox1972:{a:"Cox DR.",t:"Regression models and life-tables.",j:"J R Stat Soc B",y:1972,v:"34(2):187-220",kind:"M"},
+  kaplan1958:{a:"Kaplan EL, Meier P.",t:"Nonparametric estimation from incomplete observations.",j:"J Am Stat Assoc",y:1958,v:"53(282):457-481",kind:"M"},
+  royston2013:{a:"Royston P, Parmar MKB.",t:"Restricted mean survival time: an alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome.",j:"BMC Med Res Methodol",y:2013,v:"13:152",kind:"M"},
+  finegray1999:{a:"Fine JP, Gray RJ.",t:"A proportional hazards model for the subdistribution of a competing risk.",j:"J Am Stat Assoc",y:1999,v:"94(446):496-509",kind:"M"},
+  schoenfeld1982:{a:"Schoenfeld D.",t:"Partial residuals for the proportional hazards regression model.",j:"Biometrika",y:1982,v:"69(1):239-241",kind:"M"},
+  peduzzi1996:{a:"Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR.",t:"A simulation study of the number of events per variable in logistic regression analysis.",j:"J Clin Epidemiol",y:1996,v:"49(12):1373-1379",kind:"M"},
+  riley2020:{a:"Riley RD, Ensor J, Snell KIE, et al.",t:"Calculating the sample size required for developing a clinical prediction model.",j:"BMJ",y:2020,v:"368:m441",kind:"M"},
+  steyerberg2019:{a:"Steyerberg EW.",t:"Clinical Prediction Models: A Practical Approach to Development, Validation, and Updating.",j:"Springer",y:2019,v:"2nd ed",kind:"M"},
+  delong1988:{a:"DeLong ER, DeLong DM, Clarke-Pearson DL.",t:"Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach.",j:"Biometrics",y:1988,v:"44(3):837-845",kind:"M"},
+  holm1979:{a:"Holm S.",t:"A simple sequentially rejective multiple test procedure.",j:"Scand J Stat",y:1979,v:"6(2):65-70",kind:"M"},
+  bh1995:{a:"Benjamini Y, Hochberg Y.",t:"Controlling the false discovery rate: a practical and powerful approach to multiple testing.",j:"J R Stat Soc B",y:1995,v:"57(1):289-300",kind:"M"},
+  dersimonian1986:{a:"DerSimonian R, Laird N.",t:"Meta-analysis in clinical trials.",j:"Control Clin Trials",y:1986,v:"7(3):177-188",kind:"M"},
+  higgins2002:{a:"Higgins JPT, Thompson SG.",t:"Quantifying heterogeneity in a meta-analysis.",j:"Stat Med",y:2002,v:"21(11):1539-1558",kind:"M"},
+  egger1997:{a:"Egger M, Davey Smith G, Schneider M, Minder C.",t:"Bias in meta-analysis detected by a simple, graphical test.",j:"BMJ",y:1997,v:"315(7109):629-634",kind:"M"},
+  sterne2009:{a:"Sterne JAC, White IR, Carlin JB, et al.",t:"Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls.",j:"BMJ",y:2009,v:"338:b2393",kind:"M"},
+  little2019:{a:"Little RJA, Rubin DB.",t:"Statistical Analysis with Missing Data.",j:"Wiley",y:2019,v:"3rd ed",kind:"M"},
+  vickers2001:{a:"Vickers AJ, Altman DG.",t:"Analysing controlled trials with baseline and follow up measurements.",j:"BMJ",y:2001,v:"323(7321):1123-1124",kind:"M"},
+  greenhouse1959:{a:"Greenhouse SW, Geisser S.",t:"On methods in the analysis of profile data.",j:"Psychometrika",y:1959,v:"24(2):95-112",kind:"M"},
+  dunnett1955:{a:"Dunnett CW.",t:"A multiple comparison procedure for comparing several treatments with a control.",j:"J Am Stat Assoc",y:1955,v:"50(272):1096-1121",kind:"M"},
+  gwet2008:{a:"Gwet KL.",t:"Computing inter-rater reliability and its variance in the presence of high agreement.",j:"Br J Math Stat Psychol",y:2008,v:"61(1):29-48",kind:"M"},
+  lin1989:{a:"Lin LI-K.",t:"A concordance correlation coefficient to evaluate reproducibility.",j:"Biometrics",y:1989,v:"45(1):255-268",kind:"M"},
+  passing1983:{a:"Passing H, Bablok W.",t:"A new biometrical procedure for testing the equality of measurements from two different analytical methods.",j:"J Clin Chem Clin Biochem",y:1983,v:"21(11):709-720",kind:"M"},
+  landis1977:{a:"Landis JR, Koch GG.",t:"The measurement of observer agreement for categorical data.",j:"Biometrics",y:1977,v:"33(1):159-174",kind:"M"},
+  ruxton2006:{a:"Ruxton GD.",t:"The unequal variance t-test is an underused alternative to Student's t-test and the Mann-Whitney U test.",j:"Behav Ecol",y:2006,v:"17(4):688-690",kind:"M"},
+  bretz2005:{a:"Bretz F, Pinheiro JC, Branson M.",t:"Combining multiple comparisons and modeling techniques in dose-response studies.",j:"Biometrics",y:2005,v:"61(3):738-748",kind:"M"},
+  wilson1927:{a:"Wilson EB.",t:"Probable inference, the law of succession, and statistical inference.",j:"J Am Stat Assoc",y:1927,v:"22(158):209-212",kind:"M"},
+  clopper1934:{a:"Clopper CJ, Pearson ES.",t:"The use of confidence or fiducial limits illustrated in the case of the binomial.",j:"Biometrika",y:1934,v:"26(4):404-413",kind:"M"},
+  newcombe1998:{a:"Newcombe RG.",t:"Interval estimation for the difference between independent proportions: comparison of eleven methods.",j:"Stat Med",y:1998,v:"17(8):873-890",kind:"M"},
+  mcnemar1947:{a:"McNemar Q.",t:"Note on the sampling error of the difference between correlated proportions or percentages.",j:"Psychometrika",y:1947,v:"12(2):153-157",kind:"M"},
+  mann1947:{a:"Mann HB, Whitney DR.",t:"On a test of whether one of two random variables is stochastically larger than the other.",j:"Ann Math Stat",y:1947,v:"18(1):50-60",kind:"M"},
+  wilcoxon1945:{a:"Wilcoxon F.",t:"Individual comparisons by ranking methods.",j:"Biometrics Bull",y:1945,v:"1(6):80-83",kind:"M"},
+  kruskal1952:{a:"Kruskal WH, Wallis WA.",t:"Use of ranks in one-criterion variance analysis.",j:"J Am Stat Assoc",y:1952,v:"47(260):583-621",kind:"M"},
+  laird1982:{a:"Laird NM, Ware JH.",t:"Random-effects models for longitudinal data.",j:"Biometrics",y:1982,v:"38(4):963-974",kind:"M"},
+  liang1986:{a:"Liang KY, Zeger SL.",t:"Longitudinal data analysis using generalized linear models.",j:"Biometrika",y:1986,v:"73(1):13-22",kind:"M"},
+  white1980:{a:"White H.",t:"A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity.",j:"Econometrica",y:1980,v:"48(4):817-838",kind:"M"},
+  brant1990:{a:"Brant R.",t:"Assessing proportionality in the proportional odds model for ordinal logistic regression.",j:"Biometrics",y:1990,v:"46(4):1171-1178",kind:"M"},
+  altman2000:{a:"Altman DG, Royston P.",t:"What do we mean by validating a prognostic model?",j:"Stat Med",y:2000,v:"19(4):453-473",kind:"M"},
+  efron1993:{a:"Efron B, Tibshirani RJ.",t:"An Introduction to the Bootstrap.",j:"Chapman & Hall",y:1993,v:"",kind:"M"},
+  armitage1955:{a:"Armitage P.",t:"Tests for linear trends in proportions and frequencies.",j:"Biometrics",y:1955,v:"11(3):375-386",kind:"M"},
+  cochran1954:{a:"Cochran WG.",t:"Some methods for strengthening the common chi-square tests.",j:"Biometrics",y:1954,v:"10(4):417-451",kind:"M"},
+  dunn1964:{a:"Dunn OJ.",t:"Multiple comparisons using rank sums.",j:"Technometrics",y:1964,v:"6(3):241-252",kind:"M"},
+  hosmer2013:{a:"Hosmer DW, Lemeshow S, Sturdivant RX.",t:"Applied Logistic Regression.",j:"Wiley",y:2013,v:"3rd ed",kind:"M"},
+  cook1977:{a:"Cook RD.",t:"Detection of influential observation in linear regression.",j:"Technometrics",y:1977,v:"19(1):15-18",kind:"M"}
+};
+
+/* ============================================================
+   2. QUESTIONNAIRE — single questions, ordered
+   ============================================================ */
+var TABS = [
+  {id:"context", label:"Context"},
+  {id:"design", label:"Design"},
+  {id:"measures", label:"Measures"},
+  {id:"condition", label:"Data"},
+  {id:"inference", label:"Inference"}
+];
+
+var QUESTIONS = [
+/* ---- CONTEXT ---- */
+{id:"domain", tab:"context", req:true, label:"Research domain", type:"radio",
+ help:"Which field does the study sit in? The domain shapes measurement properties, effect measures and the reporting standard.",
+ why:"<p>A laboratory assay and a multicentre trial can both produce a continuous outcome, but they differ in what counts as a replicate, how much measurement error to expect, and which guideline reviewers will apply.</p>",
+ opts:[
+  ["lab","Laboratory & biochemical","Assays, biomarkers, enzyme activity."],
+  ["physio","Physiology & clinical measurement","Blood pressure, spirometry, ECG."],
+  ["pharm","Pharmacology, PK/PD","Dose-concentration-effect, bioequivalence."],
+  ["trial","Clinical trial / experimental","Randomised or controlled intervention."],
+  ["epi","Epidemiology / observational","Cohort, case-control, cross-sectional."],
+  ["diag","Diagnostic accuracy","Index test vs reference standard."],
+  ["agree","Agreement / method comparison","Two devices, raters or assays."],
+  ["imaging","Imaging & radiology","Signal, texture, volumetric measurements."],
+  ["micro","Microbiology","Culture, MIC, colony counts."],
+  ["genet","Genetics & molecular","Genotypes, expression, sequencing."],
+  ["pro","PRO & health services","Questionnaires, quality of life, cost."],
+  ["other","Other biomedical domain","Core logic still applies."]
+ ]},
+
+{id:"objective", tab:"context", req:true, label:"Primary objective", type:"radio",
+ help:"The objective fixes the estimand — the quantity you want to report. Comparison asks how large a difference is; association asks how strongly two variables co-vary; prediction asks how well a model forecasts new data.",
+ why:"<p>These are different questions with different success criteria. A comparison is judged by an effect estimate and its confidence interval; a prediction model is judged by calibration and discrimination in new data.</p>",
+ opts:[
+  ["compare","Compare groups or conditions","Test or estimate a difference."],
+  ["associate","Association between variables","Quantify whether two variables co-vary."],
+  ["predict","Prediction / prognostic model","Estimate risk from several predictors."],
+  ["survival","Time-to-event","Outcome is time until an event, with censoring."],
+  ["accuracy","Diagnostic test accuracy","Sensitivity, specificity, AUC."],
+  ["agreement","Agreement / method comparison","Do two measurements agree?"],
+  ["dose","Dose- or exposure-response","Shape of response across dose."],
+  ["prevalence","Estimate a quantity","Prevalence, mean or rate with CI."],
+  ["metaanalysis","Synthesise studies","Pool effect estimates across studies."]
+ ]},
+
+{id:"brief", tab:"context", req:true, type:"area", label:"Short research description",
+ help:"One or two sentences: population, exposure or intervention, comparator, and outcome. This is echoed in your summary and used to phrase the reporting template.",
+ why:"<p>Writing the estimand in one sentence exposes ambiguities early. If you cannot state the population, the comparison and the outcome, the analysis plan is not yet specified.</p>",
+ placeholder:"e.g. In adults with type 2 diabetes, does 12 weeks of drug X lower HbA1c compared with placebo?", min:12},
+
+/* ---- DESIGN ---- */
+{id:"design", tab:"design", req:true, label:"Study design", type:"radio",
+ help:"Design determines which dependencies exist in the data and how strong a causal claim the analysis can support.",
+ why:"<p>Randomisation supports causal interpretation; an observational comparison supports association only. Crossover designs create pairing. Cluster designs create dependence.</p>",
+ when:function(s){return s.objective!=="metaanalysis";},
+ opts:[
+  ["rct","Parallel-group randomised trial","Participants randomised to concurrent arms."],
+  ["crossover","Crossover trial","Each participant receives both treatments in sequence."],
+  ["singlearm","Single-arm intervention","One group, compared with a performance goal."],
+  ["beforeafter","Pre-post, no control group","Same participants measured before and after."],
+  ["cohort","Cohort study","Follow a defined group over time."],
+  ["casecontrol","Case-control study","Sample by outcome, then look back at exposures."],
+  ["crosssectional","Cross-sectional study","One measurement per participant at one time."],
+  ["cluster","Cluster / group-randomised","Randomisation or sampling at cluster level."],
+  ["bench","Laboratory / in-vitro experiment","Replicates, plates, batches."],
+  ["review","Secondary synthesis","Systematic review or meta-analysis."]
+ ]},
+
+{id:"accDesign", tab:"design", req:true, label:"Accuracy study structure", type:"radio",
+ help:"Was a single index test evaluated, or two tests compared in the same participants?",
+ why:"<p>Comparing two tests measured in the same people requires a paired analysis; treating the two AUCs as independent overstates precision.</p>",
+ when:function(s){return s.objective==="accuracy";},
+ opts:[["single","One index test","Accuracy of one test against the reference standard."],["two","Two index tests","Both tests done in the same participants, accuracy compared."]]},
+
+{id:"index", tab:"design", req:true, label:"Index test result scale", type:"radio",
+ help:"Does the test give a positive/negative result, or a score with a cut-off?",
+ why:"<p>A dichotomous test is summarised by a 2x2 table; a continuous score by the ROC curve and its area.</p>",
+ when:function(s){return s.objective==="accuracy";},
+ opts:[["binary","Positive / negative","A fixed threshold defines the result."],["cont","Continuous or ordinal score","A cut-off is chosen, or the whole curve is evaluated."]]},
+
+{id:"agreeDesign", tab:"design", req:true, label:"Agreement structure", type:"radio",
+ help:"How many methods or raters, and are there replicate measurements per subject?",
+ why:"<p>Replicates are not independent: two measurements from the same participant are closer than measurements from different participants.</p>",
+ when:function(s){return s.objective==="agreement";},
+ opts:[["methods2","Two methods, one reading each","Each subject measured once by each method."],["raters3","Three or more raters or methods","Each subject rated by several observers."],["replicates","Two methods with replicates","Several readings per subject per method."]]},
+
+{id:"unit", tab:"design", req:true, label:"Observation structure", type:"radio",
+ help:"Do the rows in your analysis belong to different units, or are some of them linked to the same person, specimen, plate or site?",
+ why:"<p>Most tests assume independent observations. When observations are linked, the effective sample size is smaller, standard errors are underestimated, and p-values become too small.</p>",
+ when:function(s){return s.objective!=="accuracy" && s.objective!=="agreement" && s.objective!=="metaanalysis";},
+ opts:[
+  ["indep","Independent observations","One row per participant or specimen; no matching."],
+  ["paired","Paired or matched","Two linked measurements per unit."],
+  ["repeated","Repeated over time","More than two measurements of the same unit."],
+  ["cluster","Clustered","Observations nested in clinics, litters, plates."],
+  ["nested","Repeated within clusters","Occasions inside participants inside centres."],
+  ["unsure","Not sure","The tool will stop and show how to check."]
+ ]},
+
+{id:"groups", tab:"design", req:true, label:"How many groups or conditions are compared?", type:"radio",
+ help:"Count the distinct groups, arms or conditions whose outcomes are compared. Time points are not groups — that is the observation structure.",
+ why:"<p>Two groups allow a single pairwise comparison; three or more require a global test plus a multiplicity-controlled post-hoc procedure.</p>",
+ when:function(s){return (s.objective==="compare"||s.objective==="dose"||s.objective==="survival") && s.design!=="crossover";},
+ opts:[["1","One group","A single sample, or one group against a fixed reference."],["2","Two groups","Two arms, exposures or conditions."],["3plus","Three or more","Three or more arms, doses or categories."]]},
+
+{id:"clusters", tab:"design", req:true, label:"Number of clusters", type:"radio",
+ help:"How many clusters (practices, plates, litters, sites) are there?",
+ why:"<p>With fewer than about 20 clusters, cluster-robust standard errors are unreliable.</p>",
+ when:function(s){return s.unit==="cluster"||s.unit==="nested"||s.design==="cluster";},
+ opts:[["lt10","Fewer than 10"],["10to19","10 to 19"],["20to49","20 to 49"],["50plus","50 or more"]]},
+
+{id:"timepoints", tab:"design", req:true, label:"Number of measurement occasions", type:"radio",
+ help:"How many times is each participant or specimen measured?",
+ why:"<p>Two occasions can be reduced to a single difference per unit. Three or more require a model that accounts for correlation across occasions.</p>",
+ when:function(s){return s.unit==="repeated"||s.unit==="nested";},
+ opts:[["2","Two"],["3to4","Three or four"],["5plus","Five or more"]]},
+
+{id:"kStudies", tab:"design", req:true, label:"Number of included studies", type:"radio",
+ help:"How many studies contribute to the pooled estimate?",
+ why:"<p>With fewer than about 10 studies, tests for funnel-plot asymmetry have almost no power.</p>",
+ when:function(s){return s.objective==="metaanalysis";},
+ opts:[["2to4","2 to 4"],["5to9","5 to 9"],["10plus","10 or more"]]},
+
+/* ---- MEASURES ---- */
+{id:"outcome", tab:"measures", req:true, label:"Scale of the outcome", type:"radio",
+ help:"How is the dependent variable measured? Choose the scale you will analyse, not the scale the instrument reports.",
+ why:"<p>The scale determines the model family, the meaning of the effect measure, and which assumptions are relevant.</p>",
+ when:function(s){return s.objective!=="metaanalysis";},
+ opts:[
+  ["continuous","Continuous","Measured on a continuous scale."],
+  ["binary","Binary","Exactly two categories."],
+  ["ordinal","Ordinal","Ordered categories, spacing unknown."],
+  ["nominal","Nominal","Unordered categories."],
+  ["count","Count","Non-negative integers without a denominator."],
+  ["rate","Rate or proportion","A numerator over a denominator or person-time."],
+  ["tte","Time-to-event","Time until an event, with censoring."]
+ ]},
+
+{id:"predictors", tab:"measures", req:true, label:"Number of explanatory variables", type:"radio",
+ help:"How many exposures, covariates or predictors enter the model?",
+ why:"<p>A single exposure with a few confounders is a conventional regression. Many predictors turn the task into model development.</p>",
+ when:function(s){return s.objective==="associate"||s.objective==="predict"||s.objective==="dose"||s.adjust==="yes";},
+ opts:[["none","None or one","A single exposure or grouping variable."],["few","2 or 3"],["several","4 to 10"],["many","More than 10"]]},
+
+{id:"adjust", tab:"measures", req:true, label:"Adjustment for confounders or baseline imbalance", type:"radio",
+ help:"Will the analysis adjust for other variables, or compare groups crudely?",
+ why:"<p>Adjustment changes the estimand from a marginal (population-averaged) difference to a conditional difference.</p>",
+ when:function(s){return ["compare","associate","predict","survival","dose"].indexOf(s.objective)>=0;},
+ opts:[["no","No adjustment","Crude or univariable analysis."],["yes","Adjust for covariates","Include confounders or prognostic baseline variables."],["unsure","Not sure","Analysed as a conditional estimate with a caveat."]]},
+
+{id:"distribution", tab:"measures", req:true, label:"Shape of the continuous outcome", type:"radio",
+ help:"Is the distribution of the outcome (or of the paired differences) roughly symmetric, or clearly skewed?",
+ why:"<p>Normality matters for the sampling distribution of the mean, not for the raw data as such.</p>",
+ when:function(s){return s.outcome==="continuous";},
+ opts:[["sym","Approximately symmetric","No strong skew; mean and SD are meaningful."],["skew","Clearly skewed or heavy-tailed","Long right tail, or extreme values dominate."],["uns","Not assessed / unsure","A robust approach is selected with a caveat."]]},
+
+{id:"variance", tab:"measures", req:true, label:"Equal variances across groups", type:"radio",
+ help:"Do the groups have similar spread? This is about the spread of the outcome, not its mean.",
+ why:"<p>Student's t-test assumes equal variances. Welch's test does not assume equal variances and performs well even when they are equal.</p>",
+ when:function(s){return (s.outcome==="continuous") && (s.groups==="2"||s.groups==="3plus") && (s.unit==="indep"||s.unit==="cluster"||s.unit==="nested");},
+ opts:[["eq","Similar spread","Levene or Brown-Forsythe not significant."],["neq","Clearly different spread","One group much more variable."],["uns","Not checked","A heteroscedasticity-robust method is used."]]},
+
+{id:"overdisp", tab:"measures", req:true, label:"Dispersion of the count outcome", type:"radio",
+ help:"Is the variance of the counts much larger than their mean?",
+ why:"<p>Poisson regression fixes variance equal to the mean. Biological counts are usually overdispersed.</p>",
+ when:function(s){return s.outcome==="count";},
+ opts:[["uns","Not checked","Negative binomial or a dispersion test is used."],["yes","Yes, variance exceeds the mean"],["no","No, variance is close to the mean"]]},
+
+{id:"competing", tab:"measures", req:true, label:"Competing risks", type:"radio",
+ help:"Can an event other than the outcome of interest prevent the outcome from ever being observed?",
+ why:"<p>Death prevents later progression. Kaplan-Meier then overstates the cumulative incidence.</p>",
+ when:function(s){return s.objective==="survival"||s.outcome==="tte";},
+ opts:[["none","No competing event","Only censoring is possible."],["possible","Possible but rare"],["present","Yes, a competing event exists"]]},
+
+{id:"ph", tab:"measures", req:true, label:"Proportional hazards", type:"radio",
+ help:"Is the treatment effect on the hazard plausibly constant over time?",
+ why:"<p>If hazards cross, the hazard ratio is a time-averaged summary that can be close to 1 even when the treatments differ.</p>",
+ when:function(s){return s.objective==="survival"||s.outcome==="tte";},
+ opts:[["yes","Plausible","Schoenfeld residuals show no trend."],["uns","Not assessed","Test and report, with a non-PH fallback."],["no","Clearly violated","Curves cross or effects change over time."]]},
+
+/* ---- DATA ---- */
+{id:"n", tab:"condition", req:true, label:"Sample size", type:"radio",
+ help:"Total number of independent units analysed (per group if there are groups). Clusters do not count as independent units.",
+ why:"<p>Sample size governs which approximations are defensible: exact and permutation methods for very small samples, asymptotic methods beyond that.</p>",
+ opts:[["lt10","Fewer than 10"],["10to29","10 to 29"],["30to99","30 to 99"],["100to499","100 to 499"],["500plus","500 or more"]]},
+
+{id:"missing", tab:"condition", req:true, label:"Missing outcome data", type:"radio",
+ help:"What proportion of the outcome values is missing?",
+ why:"<p>Complete-case analysis is unbiased only under missing completely at random. Multiple imputation is appropriate under missing at random.</p>",
+ opts:[["none","None"],["lt5","Less than 5%"],["5to20","5 to 20%"],["gt20","More than 20%"],["unknown","Not yet known"]]},
+
+{id:"outliers", tab:"condition", req:true, label:"Outliers or influential values", type:"radio",
+ help:"Are there values far from the rest, or single observations that change the result?",
+ why:"<p>Removing outliers without a pre-specified, blinded rule is a source of bias.</p>",
+ opts:[["none","None expected"],["few","A few, plausible values"],["influential","Suspected influential points"],["unknown","Not assessed"]]},
+
+{id:"multiplicity", tab:"condition", req:true, label:"Number of outcomes or comparisons", type:"radio",
+ help:"How many hypotheses will be tested in this analysis?",
+ why:"<p>Testing many hypotheses inflates the chance of at least one false positive.</p>",
+ opts:[["one","One primary comparison"],["few","A few secondary outcomes"],["many","Many outcomes, subgroups or markers"]]},
+
+{id:"sphericity", tab:"condition", req:true, label:"Sphericity across occasions", type:"radio",
+ help:"Are the variances of the differences between occasions roughly equal?",
+ why:"<p>Repeated-measures ANOVA assumes sphericity. A mixed model avoids the assumption entirely.</p>",
+ when:function(s){return (s.unit==="repeated"||s.unit==="nested") && s.timepoints!=="2";},
+ opts:[["yes","Yes"],["uns","Not assessed"],["no","No, clearly violated"]]},
+
+/* ---- INFERENCE ---- */
+{id:"question", tab:"inference", req:true, label:"Inferential question", type:"radio",
+ help:"Are you testing for a difference (superiority), showing that a difference is no larger than an acceptable margin (non-inferiority), showing that two treatments are practically the same (equivalence), or simply estimating with precision?",
+ why:"<p>These four questions use the same data but different hypotheses, different sample-size formulas and different decision rules.</p>",
+ when:function(s){return s.objective==="compare"||s.objective==="dose"||s.objective==="survival";},
+ opts:[
+  ["superiority","Superiority / difference","Is there a difference at all?"],
+  ["noninferiority","Non-inferiority","Is the new treatment no worse than the margin allows?"],
+  ["equivalence","Equivalence","Are the two treatments practically the same?"],
+  ["estimation","Estimation only","Report the effect and its confidence interval; no formal test."]
+ ]},
+
+{id:"margin", tab:"inference", req:true, label:"Non-inferiority or equivalence margin", type:"radio",
+ help:"Has a margin been pre-specified, with a documented justification?",
+ why:"<p>The margin must come from historical evidence or a clinical consensus on the smallest effect worth preserving, and must be fixed before unblinding.</p>",
+ when:function(s){return s.question==="noninferiority"||s.question==="equivalence";},
+ opts:[["yes","Yes, pre-specified and justified"],["no","No, not yet"],["unsure","Not sure what the margin should be"]]},
+
+{id:"estimand", tab:"inference", req:true, label:"Estimand and intercurrent events", type:"radio",
+ help:"Have you defined the exact quantity to be estimated, including how you handle events such as treatment discontinuation, rescue medication or death?",
+ why:"<p>ICH E9(R1) requires the estimand to name the population, endpoint, intercurrent-event strategy, population-level summary and the variable.</p>",
+ when:function(s){return s.design==="rct"||s.design==="crossover"||s.design==="singlearm"||s.design==="cluster";},
+ opts:[["yes","Yes, fully specified"],["no","No, not yet"],["unsure","Not sure"]]},
+
+{id:"confirmation", tab:"inference", req:true, label:"Purpose of the analysis", type:"radio",
+ help:"Is this a confirmatory analysis for a regulatory or primary claim, an exploratory analysis, or purely descriptive?",
+ why:"<p>Confirmatory analyses require pre-specified hypotheses, a controlled error rate and a defined estimand.</p>",
+ when:function(s){return s.objective!=="agreement"&&s.objective!=="accuracy";},
+ opts:[["confirmatory","Confirmatory","Pre-specified primary hypothesis and error control."],["exploratory","Exploratory","Hypothesis-generating; results are provisional."],["descriptive","Descriptive","Describe the data without inference."]]},
+
+{id:"effectPref", tab:"inference", req:false, label:"Preferred effect measure", type:"radio",
+ help:"Optional. If you have a reporting preference, state it; otherwise the engine chooses the measure that matches the design and outcome scale.",
+ why:"<p>The same data can be summarised as a mean difference, a standardised difference, a risk difference, a risk ratio or an odds ratio. These answer different questions.</p>",
+ opts:[["auto","No preference"],["diff","Difference in means or risk"],["ratio","Ratio (RR, rate ratio)"],["or","Odds ratio"],["hr","Hazard ratio"]]},
+
+{id:"bioequiv", tab:"inference", req:true, label:"Bioequivalence objective", type:"radio",
+ help:"Is the aim to show that two formulations or routes deliver equivalent exposure?",
+ why:"<p>Bioequivalence is a specific equivalence question on pharmacokinetic parameters, decided from the 90% confidence interval of the geometric mean ratio.</p>",
+ when:function(s){return s.domain==="pharm"||s.objective==="dose";},
+ opts:[["no","No","Dose-response or exposure-response modelling."],["yes","Yes, bioequivalence or therapeutic equivalence"]]}
+];
+
+/* ============================================================
+   WIZARD STATE
+   ============================================================ */
+var QBYID = {};
+QUESTIONS.forEach(function(q){ QBYID[q.id]=q; });
+
+function visibleQuestions(state){
+  return QUESTIONS.filter(function(q){ return !q.when || q.when(state); });
+}
+function isAnswered(state,q){
+  var v = state[q.id];
+  if (v===undefined || v===null) return false;
+  if (q.type==="area"||q.type==="text") return String(v).trim().length >= (q.min||1);
+  return String(v).length>0;
+}
+function optionLabel(q,v){
+  for (var i=0;i<q.opts.length;i++){ if (q.opts[i][0]===v) return q.opts[i][1]; }
+  return v;
+}
+
+var wizard = { queue: [], idx: 0, state: {}, answers: {} };
+
+var el = function(id){ return document.getElementById(id); };
+var ringFill = el("ringFill");
+var ringTxt = el("ringTxt");
+var btnBack = el("btnBack");
+var btnNext = el("btnNext");
+var btnAnalyze = el("btnAnalyze");
+var footHint = el("footHint");
+var gateMsg = el("gateMsg");
+var qBody = el("qBody");
+var qCard = el("qCard");
+
+/* Build the queue of visible questions based on current state */
+function buildQueue(){
+  var qs = visibleQuestions(wizard.state);
+  wizard.queue = qs;
+}
+
+/* Current question */
+function currentQ(){
+  buildQueue();
+  if (wizard.idx >= wizard.queue.length) return null;
+  return wizard.queue[wizard.idx];
+}
+
+/* Update progress ring */
+function updateRing(){
+  var total = wizard.queue.length || 1;
+  var answered = wizard.queue.filter(function(q){ return isAnswered(wizard.state, q); }).length;
+  var frac = answered / total;
+  var circumference = 81.68;
+  ringFill.setAttribute("stroke-dashoffset", circumference * (1 - frac));
+  ringTxt.textContent = answered;
+  if (frac >= 0.999) ringFill.setAttribute("stroke", "var(--ok)");
+  else ringFill.setAttribute("stroke", "var(--accent-light)");
+}
+
+/* Update step strip */
+function updateStrip(){
+  var total = TABS.length;
+  var q = currentQ();
+  var activeTab = q ? q.tab : TABS[TABS.length-1].id;
+  var strip = el("stepStrip");
+  strip.innerHTML = "";
+  TABS.forEach(function(t){
+    var d = document.createElement("div");
+    d.className = "step-dot";
+    var tabIdx = TABS.indexOf(t);
+    var activeIdx = TABS.findIndex(function(x){ return x.id === activeTab; });
+    // A tab is done if all visible questions in that tab are answered
+    var tabQs = wizard.queue.filter(function(qq){ return qq.tab === t.id; });
+    var tabDone = tabQs.length > 0 && tabQs.every(function(qq){ return isAnswered(wizard.state, qq); });
+    if (tabDone) d.classList.add("done");
+    if (tabIdx === activeIdx) d.classList.add("active");
+    strip.appendChild(d);
+  });
+}
+
+/* Render the current question */
+function renderQ(){
+  var q = currentQ();
+  if (!q) return;
+
+  var tab = TABS.find(function(t){ return t.id === q.tab; });
+  el("qBadge").textContent = "Step " + (TABS.indexOf(tab)+1) + " · " + tab.label;
+  el("qNum").textContent = (wizard.idx+1) + " / " + wizard.queue.length;
+  el("qText").textContent = q.label;
+  el("qHelp").textContent = q.help || "";
+
+  if (q.why){
+    el("qAcc").style.display = "";
+    el("qWhy").innerHTML = q.why;
+    el("qAcc").open = false;
+  } else {
+    el("qAcc").style.display = "none";
+  }
+
+  var val = wizard.state[q.id];
+  var html = "";
+
+  if (q.type === "area" || q.type === "text"){
+    html += '<div class="field">';
+    html += '<textarea id="qInput" data-qid="'+q.id+'" placeholder="'+esc(q.placeholder||"")+'" rows="3">'+esc(val||"")+'</textarea>';
+    html += '</div>';
+  } else if (q.opts){
+    html += '<div class="tgl-list">';
+    q.opts.forEach(function(o){
+      var checked = (val === o[0]) ? " checked" : "";
+      html += '<label class="tgl radio">';
+      html += '<input type="radio" name="q_'+q.id+'" value="'+esc(o[0])+'" data-qid="'+q.id+'"'+checked+'>';
+      html += '<span class="tgl-txt"><span class="tgl-t">'+esc(o[1])+'</span>';
+      if (o[2]) html += '<span class="tgl-h">'+esc(o[2])+'</span>';
+      html += '</span>';
+      html += '<span class="sw" aria-hidden="true"></span>';
+      html += '</label>';
+    });
+    html += '</div>';
+  }
+
+  qBody.innerHTML = html;
+
+  /* listeners */
+  qBody.querySelectorAll("input[type=radio]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      wizard.state[this.dataset.qid] = this.value;
+      wizard.answers[this.dataset.qid] = this.value;
+      // Rebuild queue in case visibility changed
+      buildQueue();
+      updateRing();
+      updateStrip();
+      updateNav();
+      // auto-advance after a short delay for radio
+      var currentIdx = wizard.idx;
+      setTimeout(function(){
+        if (wizard.idx === currentIdx) goNext();
+      }, 260);
+    });
+  });
+  qBody.querySelectorAll("textarea").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      wizard.state[this.dataset.qid] = this.value;
+      wizard.answers[this.dataset.qid] = this.value;
+      updateRing();
+      updateStrip();
+      updateNav();
+    });
+  });
+
+  // nav
+  btnBack.style.visibility = wizard.idx === 0 ? "hidden" : "visible";
+  var isLast = wizard.idx >= wizard.queue.length - 1;
+  btnNext.textContent = isLast ? "Review →" : "Next →";
+  btnNext.disabled = q.req && !isAnswered(wizard.state, q);
+
+  gateMsg.hidden = true;
+  updateRing();
+  updateStrip();
+  updateNav();
+  qBody.scrollTop = 0;
+}
+
+/* Navigation */
+function goNext(){
+  var q = currentQ();
+  if (!q) return;
+  if (q.req && !isAnswered(wizard.state, q)){
+    footHint.textContent = "Answer this question to continue";
+    footHint.className = "hint warn";
+    btnNext.disabled = true;
+    return;
+  }
+  if (wizard.idx < wizard.queue.length - 1){
+    animateOut(function(){
+      wizard.idx++;
+      buildQueue();
+      if (wizard.idx >= wizard.queue.length) wizard.idx = wizard.queue.length - 1;
+      renderQ();
+      animateIn();
+    });
+  } else {
+    // Last question — check all done
+    var allDone = wizard.queue.every(function(qq){ return !qq.req || isAnswered(wizard.state, qq); });
+    if (allDone) runAnalysis();
+    else {
+      // Find first unanswered required
+      var firstMissing = wizard.queue.findIndex(function(qq){ return qq.req && !isAnswered(wizard.state, qq); });
+      if (firstMissing >= 0){
+        wizard.idx = firstMissing;
+        renderQ();
+        footHint.textContent = "Some required questions are still unanswered";
+        footHint.className = "hint warn";
+      }
+    }
+  }
+}
+
+function goBack(){
+  if (wizard.idx > 0){
+    animateOut(function(){
+      wizard.idx--;
+      buildQueue();
+      renderQ();
+      animateIn();
+    });
+  }
+}
+
+function animateOut(cb){
+  qCard.classList.add("leaving");
+  setTimeout(function(){
+    qCard.classList.remove("leaving");
+    cb();
+  }, 180);
+}
+function animateIn(){
+  qCard.classList.add("entering");
+  setTimeout(function(){ qCard.classList.remove("entering"); }, 220);
+}
+
+function updateNav(){
+  var q = currentQ();
+  if (!q) return;
+  var allDone = wizard.queue.every(function(qq){ return !qq.req || isAnswered(wizard.state, qq); });
+  btnAnalyze.disabled = !allDone;
+  btnAnalyze.title = allDone ? "Run the analysis" : "Answer all required questions first";
+  if (q.req && !isAnswered(wizard.state, q)){
+    btnNext.disabled = true;
+    footHint.textContent = "Required";
+    footHint.className = "hint warn";
+  } else {
+    btnNext.disabled = false;
+    footHint.textContent = "";
+    footHint.className = "hint";
+  }
+}
+
+btnNext.addEventListener("click", goNext);
+btnBack.addEventListener("click", goBack);
+btnAnalyze.addEventListener("click", function(){ if (!btnAnalyze.disabled) runAnalysis(); });
+
+function esc(s){
+  if (s === undefined || s === null) return "";
+  return String(s).replace(/[&<>"']/g, function(m){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m];
+  });
+}
+
+/* ============================================================
+   3. ENGINE
+   ============================================================ */
+var DESIGN_LABEL = {
+  rct:"Parallel-group randomised trial", crossover:"Crossover trial",
+  singlearm:"Single-arm intervention", beforeafter:"Pre-post, no control group",
+  cohort:"Cohort study", casecontrol:"Case-control study",
+  crosssectional:"Cross-sectional study", cluster:"Cluster / group-randomised",
+  bench:"Laboratory experiment", review:"Secondary synthesis"
+};
+var UNIT_LABEL = {
+  indep:"Independent observations", paired:"Paired / matched",
+  repeated:"Repeated over time", cluster:"Clustered",
+  nested:"Repeated within clusters"
+};
+var SCALE_LABEL = {
+  continuous:"Continuous", binary:"Binary", ordinal:"Ordinal",
+  nominal:"Nominal (unordered)", count:"Count", rate:"Rate / proportion",
+  tte:"Time-to-event"
+};
+var N_LABEL = {
+  lt10:"fewer than 10", "10to29":"10 to 29", "30to99":"30 to 99",
+  "100to499":"100 to 499", "500plus":"500 or more"
+};
+var CL_LABEL = {"lt10":"fewer than 10","10to19":"10 to 19","20to49":"20 to 49","50plus":"50 or more"};
+var TP_LABEL = {"2":"2","3to4":"3 to 4","5plus":"5 or more"};
+var MISS_LABEL = {none:"none","lt5":"under 5%","5to20":"5 to 20%","gt20":"over 20%",unknown:"not yet known"};
+
+function base(){
+  return {primary:null, alternatives:[], secondary:[], guard:[], refs:[],
+          assumptions:[], diagnostics:[], interp:[], estimand:""};
+}
+function P(name, purpose, o){
+  o = o || {};
+  return {name:name, purpose:purpose, why:o.why||[], estimand:o.estimand||"",
+          effects:o.effects||[], interp:o.interp||[],
+          assumptions:o.assumptions||[], diagnostics:o.diagnostics||[]};
+}
+function alt(name, why){ return {name:name, why:why}; }
+function asm(a, c){ return {a:a, c:c}; }
+function pushRefs(r){
+  for (var i=1;i<arguments.length;i++){ if (arguments[i]) r.refs.push(arguments[i]); }
+  return r;
+}
+function guard(r, sev, title, body){ r.guard.push({sev:sev, t:title, b:body}); return r; }
+function uniq(a){
+  var seen = {}, out = [];
+  for (var i=0;i<a.length;i++){ if (a[i] && !seen[a[i]]){ seen[a[i]] = 1; out.push(a[i]); } }
+  return out;
+}
+
+function derive(s){
+  var d = {};
+  d.obj = s.objective || "";
+  d.scale = s.outcome || "";
+  d.design = s.design || "";
+  d.unit = (d.design === "crossover") ? "paired"
+         : (d.design === "cluster" ? "cluster" : (s.unit || "indep"));
+  d.k = s.groups === "3plus" ? 3 : (s.groups ? parseInt(s.groups, 10) : 0);
+  d.adjust = (s.adjust === "yes");
+  d.adjUnsure = (s.adjust === "unsure");
+  d.adjusted = d.adjust || d.adjUnsure;
+  d.nCode = s.n || "";
+  d.small = (d.nCode === "lt10" || d.nCode === "10to29");
+  d.tiny = (d.nCode === "lt10");
+  d.large = (d.nCode === "500plus" || d.nCode === "100to499");
+  d.paired = d.unit === "paired";
+  d.repeated = d.unit === "repeated" || d.unit === "nested";
+  d.cluster = d.unit === "cluster" || d.unit === "nested" || d.design === "cluster";
+  d.fewClusters = (s.clusters === "lt10" || s.clusters === "10to19");
+  d.skew = (s.distribution === "skew");
+  d.distUnsure = (s.distribution === "uns" || !s.distribution);
+  d.varEq = (s.variance === "eq");
+  d.varUnsure = (s.variance !== "eq" && s.variance !== "neq");
+  d.interventional = ["rct","crossover","singlearm","cluster"].indexOf(d.design) >= 0;
+  d.trial = d.design === "rct" || d.design === "crossover";
+  d.observational = ["cohort","casecontrol","crosssectional"].indexOf(d.design) >= 0;
+  d.confirm = s.confirmation === "confirmatory";
+  d.explor = s.confirmation === "exploratory";
+  d.q = s.question || "estimation";
+  d.missCode = s.missing || "none";
+  d.anyMissing = d.missCode !== "none";
+  d.heavyMissing = (d.missCode === "gt20");
+  d.multi = s.multiplicity || "one";
+  d.outlier = s.outliers || "none";
+  d.manyVars = (s.predictors === "many" || s.predictors === "several");
+  d.surv = (d.obj === "survival" || d.scale === "tte");
+  return d;
+}
+
+function structureChips(s, d){
+  var chips = [
+    {k:"Design", v:DESIGN_LABEL[d.design] || "Not specified"},
+    {k:"Unit", v:UNIT_LABEL[d.unit] || "Unspecified"},
+    {k:"Outcome", v:SCALE_LABEL[d.scale] || "Not specified"},
+    {k:"N", v:N_LABEL[d.nCode] || "Not stated"}
+  ];
+  if (d.obj === "compare" || d.obj === "dose" || d.surv){
+    chips.push({k:"Groups", v:(d.paired && d.design === "crossover") ? "within-subject"
+      : (d.k >= 3 ? "3+" : (d.k === 2 ? "2" : (d.k === 1 ? "1" : "n/a")))});
+  }
+  chips.push({k:"Estimand", v:d.adjusted ? "adjusted" : "crude"});
+  if (d.cluster) chips.push({k:"Clusters", v:CL_LABEL[s.clusters] || "?"});
+  if (d.repeated) chips.push({k:"Occasions", v:TP_LABEL[s.timepoints] || "?"});
+  if (d.anyMissing) chips.push({k:"Missing", v:MISS_LABEL[d.missCode] || "?"});
+  return chips;
+}
+
+function structureSentence(s, d){
+  var t = "A " + (DESIGN_LABEL[d.design] || "study").toLowerCase() + " with " + (UNIT_LABEL[d.unit] || "observations").toLowerCase() + " and a " + (SCALE_LABEL[d.scale] || "unspecified").toLowerCase() + " outcome";
+  if (d.nCode) t += " in " + N_LABEL[d.nCode] + " independent units";
+  t += ".";
+  if (d.cluster) t += " Observations share a cluster, so they are not independent.";
+  if (d.repeated) t += " Each unit contributes several occasions, so the correlation between them must be modelled.";
+  if (d.paired && !d.repeated) t += " Each unit contributes a linked pair of measurements.";
+  return t;
+}
+
+/* ============================================================
+   BRANCHES
+   ============================================================ */
+function branchCompare(s, d){
+  var r = base();
+  if (d.surv) return branchSurvival(s, d);
+  if (d.scale === "binary") compareBinary(s, d, r);
+  else if (d.scale === "ordinal") compareOrdinal(s, d, r);
+  else if (d.scale === "nominal") compareNominal(s, d, r);
+  else if (d.scale === "count") compareCount(s, d, r);
+  else if (d.scale === "rate") compareRate(s, d, r);
+  else compareContinuous(s, d, r);
+  return r;
+}
+
+function compareContinuous(s, d, r){
+  if (d.design === "crossover"){
+    r.primary = P("Mixed-effects model for the crossover design",
+      "Estimates the within-subject treatment difference while separating it from period and carry-over effects.",
+      {why:["Each participant acts as their own control, so between-subject variability cancels.","Period and sequence terms are included because a treatment given second can differ from the same treatment given first.","With two periods and no period effect, this reduces to a paired t-test on the within-subject differences."],
+       estimand:"Mean within-subject difference between treatments.",
+       effects:["Mean within-subject difference with 95% CI.","Ratio of geometric means (PK) with 90% CI."],
+       interp:["The estimate is a within-person effect.","Report the period effect."],
+       assumptions:[asm("Adequate washout.","Compare period 1 and 2 responses; test the period term."),asm("No treatment-by-period interaction.","Test the interaction."),asm("Approximately normal within-subject differences.","QQ plot of paired differences.")],
+       diagnostics:["Residual and QQ plots.","Period and sequence estimates.","Carry-over check."]});
+    r.alternatives = [
+      alt("Unpaired two-sample t-test","Discards the pairing and most of the precision."),
+      alt("Comparison of period 1 only","Wastes half the data."),
+      alt("RM-ANOVA without period terms","Leaves period and carry-over effects in the residual.")
+    ];
+    r.secondary = [
+      {name:"Paired t-test on within-subject differences",why:"Equivalent when two periods are complete and no period effect exists."},
+      {name:"Non-parametric crossover analysis",why:"Sensitivity analysis when differences are non-normal."}
+    ];
+    pushRefs(r, "bland1999");
+    return;
+  }
+
+  if (d.repeated){
+    var slope = (s.timepoints === "5plus");
+    r.primary = P("Linear mixed-effects model with a time × group interaction" + (slope ? " and random slopes" : ""),
+      "Models each participant's trajectory and tests whether the trajectories differ between groups.",
+      {why:["All available observations contribute, including those with missing occasions.","The correlation between repeated measurements is modelled explicitly through random effects.","The time × group interaction is the estimand of interest."],
+       estimand:"Difference between groups in mean change from baseline.",
+       effects:["Adjusted mean difference with 95% CI.","Difference in mean change from baseline.","Standardised mean difference."],
+       interp:["Report the interaction estimate, not only within-group change.","Model-based CIs are narrower than complete-case CIs."],
+       assumptions:[asm("Missing data are MAR.","Compare completers and dropouts; run a sensitivity analysis."),asm("The random-effects structure matches the data.","Compare models by LRT and AIC."),asm("Residuals are approximately normal.","Residual and QQ plots.")],
+       diagnostics:["Residual and QQ plots.","ICC and its interpretation.","LRT for random slope.","Sensitivity analysis with MMRM."]});
+    r.alternatives = [
+      alt("Repeated-measures ANOVA","Requires complete data and sphericity."),
+      alt("Friedman test","Ranks all occasions and gives no adjusted effect estimate."),
+      alt("Separate t-tests at each time point","Inflates the type I error across occasions."),
+      alt("Change-score t-test at the final visit","Loses longitudinal information and is biased under informative dropout.")
+    ];
+    r.secondary = [
+      {name:"MMRM with unstructured covariance",why:"The conventional primary analysis for confirmatory trials."},
+      {name:"Baseline-adjusted ANCOVA at the primary time point",why:"A simpler, prespecifiable estimate."},
+      {name:"Multiple imputation followed by a mixed model",why:"Sensitivity analysis when missingness is substantial."}
+    ];
+    if (s.sphericity === "no"){
+      guard(r, "warn", "Sphericity is violated","A repeated-measures ANOVA needs a Greenhouse-Geisser or Huynh-Feldt correction. The mixed model avoids the assumption.");
+      pushRefs(r, "greenhouse1959");
+    }
+    pushRefs(r, "laird1982", "vickers2001", "emaMissing");
+    return;
+  }
+
+  if (d.cluster){
+    var popAvg = !d.adjusted;
+    r.primary = P(popAvg ? "GEE with cluster-robust standard errors" : "Linear mixed-effects model with a random intercept for cluster",
+      "Accounts for the correlation between observations that share a cluster.",
+      {why:["Observations within a cluster are more alike than observations from different clusters.","The design effect is 1 + (average cluster size − 1) × ICC."],
+       estimand:popAvg ? "Population-averaged difference in means." : "Cluster-specific difference in means.",
+       effects:["Difference in means with 95% CI.","ICC and design effect."],
+       interp:["The CI must reflect the number of clusters, not participants.","With few clusters the robust SEs are downward biased."],
+       assumptions:[asm("Clusters are exchangeable.","Inspect cluster-level residuals."),asm("Working correlation adequate (GEE).","Compare structures; the point estimate is robust, the SE is not."),asm("Enough clusters.","Below ~20 use small-sample corrections.")],
+       diagnostics:["ICC and design effect.","Cluster-level residual summaries.","Sensitivity analysis with cluster-level summaries."]});
+    r.alternatives = [
+      alt("Individual-level t-test or ANOVA","Ignores clustering and is anti-conservative."),
+      alt("Cluster-level summary analysis","Valid but inefficient with unequal cluster sizes."),
+      alt("Mixed model with cluster as a fixed effect","Consumes one degree of freedom per cluster.")
+    ];
+    if (d.fewClusters){
+      guard(r, "high", "Too few clusters","With fewer than about 20 clusters, robust SEs are biased downwards. Use a small-sample correction or a cluster-level permutation test.");
+    }
+    pushRefs(r, "liang1986", "laird1982");
+    return;
+  }
+
+  if (d.paired){
+    var useSigned = d.skew || d.small || d.outlier === "influential";
+    if (useSigned){
+      r.primary = P("Wilcoxon signed-rank test with a Hodges-Lehmann estimate",
+        "Compares two linked measurements without assuming normal differences.",
+        {why:["The two measurements come from the same unit, so the analysis is on within-pair differences.","The signed-rank test is robust to skew and to a few extreme pairs.","The Hodges-Lehmann estimate supplies the magnitude of the shift with a CI."],
+         estimand:"Median within-pair difference.",
+         effects:["Hodges-Lehmann estimate with 95% CI.","Median with IQR.","Matched-pairs rank-biserial correlation."],
+         interp:["A significant result means the distribution of differences is shifted away from zero.","State the number of pairs and zero differences."],
+         assumptions:[asm("Pairs are genuinely linked.","Verify the matching identifier."),asm("Differences are approximately symmetric.","Histogram of differences."),asm("Observations are independent across pairs.","One pair per unit.")],
+         diagnostics:["Histogram and QQ plot of differences.","Count of zero differences.","Sensitivity analysis with paired t-test."]});
+    } else {
+      r.primary = P("Paired t-test on within-pair differences",
+        "Tests whether the mean within-pair difference differs from zero.",
+        {why:["Pairing is the design: each unit supplies two measurements.","The test is one-sample t on the differences.","The normality requirement applies to the differences."],
+         estimand:"Mean within-pair difference.",
+         effects:["Mean difference with 95% CI.","SD of the differences.","Standardised mean difference (d_z)."],
+         interp:["Report the mean difference and its interval.","A wide interval on a non-significant result means the data are compatible with a clinically important difference."],
+         assumptions:[asm("Differences are approximately normal.","QQ plot of differences."),asm("Pairs are independent.","One pair per unit."),asm("No extreme pair dominates.","Inspect influence; run signed-rank as sensitivity.")],
+         diagnostics:["QQ plot of differences.","Boxplot of differences.","Sensitivity analysis with signed-rank."]});
+    }
+    r.alternatives = [
+      alt("Independent two-sample t-test","Ignores the pairing and uses the wrong standard error."),
+      alt("Paired t-test when differences are heavily skewed","The mean difference may be dominated by one or two pairs."),
+      alt("Correlation between the two measurements","Measures association, not agreement or change.")
+    ];
+    r.secondary = [{name:"Bland-Altman limits of agreement",why:"If the question is interchangeability, agreement analysis is the right framework."}];
+    pushRefs(r, "wilcoxon1945", "bland1986");
+    return;
+  }
+
+  if (d.k === 1 || d.k === 0){
+    r.primary = P("One-sample t-test (or Wilcoxon signed-rank) against a reference value",
+      "Compares the mean or median of a single group with a fixed reference or performance goal.",
+      {why:["There is one group, so the comparison is against an external constant.","A single-arm study with a performance goal cannot separate the intervention effect from secular trends."],
+       estimand:"Mean (or median) difference from the reference value.",
+       effects:["Mean difference from the reference with 95% CI."],
+       interp:["Without a concurrent control, a result above the goal does not establish efficacy."],
+       assumptions:[asm("The reference value is justified and fixed.","Document its source and date."),asm("Observations are independent.","One measurement per participant.")],
+       diagnostics:["Distribution of the outcome against the reference value."]});
+    r.alternatives = [alt("Single-arm comparison with a historical control","Ignores secular trends and differences in case mix.")];
+    pushRefs(r, "altman1995");
+    return;
+  }
+
+  if (d.k >= 3){
+    if (d.adjusted){
+      r.primary = P("Multivariable linear model with a group factor (ANCOVA)",
+        "Compares adjusted group means while holding covariates at their observed values.",
+        {why:["Adjustment requires a regression model.","The omnibus F test answers whether any group differs.","Covariate adjustment increases precision when covariates are prognostic."],
+         estimand:"Adjusted difference in means between each group and the reference group.",
+         effects:["Adjusted mean differences with 95% CIs.","Partial eta squared."],
+         interp:["Adjusted differences are conditional on the covariates.","Do not describe a non-significant omnibus test as proof that all groups are equal."],
+         assumptions:[asm("Linearity.","Component-plus-residual plots."),asm("Homoscedasticity.","Residual versus fitted plot."),asm("No group × covariate interaction.","Test the interaction."),asm("Covariates measured without material error.","Consider regression calibration.")],
+         diagnostics:["Residual and QQ plots.","VIF for collinearity.","Estimated marginal means."]});
+    } else if (d.skew || d.varUnsure || d.outlier === "influential"){
+      r.primary = P(d.skew ? "Kruskal-Wallis test with Dunn post-hoc comparisons" : "Welch one-way ANOVA with Games-Howell post-hoc comparisons",
+        "Compares three or more groups without assuming equal variances or normality.",
+        {why:[d.skew ? "The outcome is skewed, so a rank-based global test is more reliable." : "Variances are unequal or unchecked.","The global test is followed by a multiplicity-controlled post-hoc procedure.","Both procedures retain the full group structure."],
+         estimand:"Shift in the distribution between groups (rank) or difference in means (Welch).",
+         effects:["Adjusted p-values for all pairwise comparisons.","Rank-based or mean-difference effect size."],
+         interp:["A significant global test locates a difference somewhere among the groups.","Report adjusted p-values, not raw ones."],
+         assumptions:[asm("Independent observations.","One row per unit."),asm("Groups are mutually exclusive.","Check the cross-tabulation."),asm("Similar distribution shapes (rank test).","Compare density plots.")],
+         diagnostics:["Group-wise boxplots.","Levene test.","Sensitivity analysis with the parametric alternative."]});
+    } else if (d.varEq){
+      r.primary = P("One-way ANOVA with Tukey HSD (or Dunnett)",
+        "Tests for any difference among group means, then identifies which groups differ.",
+        {why:["Variances are comparable, so the pooled-variance F test is admissible.","The omnibus test protects the family-wise error rate.","Dunnett is used when several groups are compared only with a single control."],
+         estimand:"Difference in means between groups.",
+         effects:["Mean differences with 95% simultaneous CIs.","Eta squared or omega squared."],
+         interp:["The F test is an omnibus test: it does not say which groups differ.","Pairwise p-values must come from the multiplicity-adjusted procedure."],
+         assumptions:[asm("Independent observations.","One row per unit."),asm("Approximately normal residuals.","QQ plot of residuals."),asm("Equal variances.","Levene test; if violated, use Welch ANOVA.")],
+         diagnostics:["Residual and QQ plots.","Levene test.","Tukey or Dunnett CIs."]});
+    } else {
+      r.primary = P("Welch one-way ANOVA with Games-Howell post-hoc comparisons",
+        "Compares group means while allowing each group its own variance.",
+        {why:["Group variances differ, so the pooled-variance F test would be anti-conservative.","Welch's correction adjusts the denominator degrees of freedom.","The omnibus and post-hoc steps remain a single, multiplicity-controlled procedure."],
+         estimand:"Difference in means between groups, allowing unequal variances.",
+         effects:["Mean differences with 95% CIs from Games-Howell."],
+         interp:["Report which groups differ and by how much."],
+         assumptions:[asm("Independent observations.","One row per unit."),asm("Approximately normal group distributions.","QQ plots within groups.")],
+         diagnostics:["Group SDs and Levene test.","Games-Howell CIs."]});
+    }
+    r.alternatives = [
+      alt("Repeated pairwise t-tests without adjustment","Multiplies the type I error rate."),
+      alt("Kruskal-Wallis when means are the estimand and data are normal","Valid but less powerful."),
+      alt("One-way ANOVA with unequal variances","Can be badly anti-conservative."),
+      alt("Dichotomising a continuous outcome","Throws away information and can create a spurious cut-point effect.")
+    ];
+    r.secondary = [
+      {name:"Planned contrasts with Holm adjustment",why:"More powerful when only a few contrasts were pre-specified."},
+      {name:"Permutation ANOVA",why:"Sensitivity analysis when group sizes are very small."}
+    ];
+    if (d.multi !== "one" || d.k >= 3){
+      guard(r, "info", "Multiplicity across group comparisons","With three or more groups there are at least three pairwise comparisons. Use the pre-specified multiplicity procedure and report adjusted intervals.");
+    }
+    pushRefs(r, "kruskal1952", "dunnett1955", "dunn1964", "holm1979");
+    return;
+  }
+
+  var normal = !d.skew && !d.distUnsure;
+  if (d.adjusted){
+    r.primary = P("Analysis of covariance (ANCOVA)",
+      "Estimates the adjusted difference in means between two groups.",
+      {why:["Adjustment is required, so the group contrast is estimated inside a linear model.","Using the baseline value as a covariate is more efficient than analysing change scores.","The model estimates the difference at the mean of the covariates."],
+       estimand:"Adjusted mean difference between groups at the mean covariate value.",
+       effects:["Adjusted mean difference with 95% CI.","Partial eta squared."],
+       interp:["The adjusted estimate can differ materially from the crude one.","Do not adjust for variables that may be on the causal pathway."],
+       assumptions:[asm("Linearity.","Component-plus-residual plot."),asm("Homoscedastic residuals.","Residual versus fitted plot."),asm("No group × baseline interaction.","Test the interaction."),asm("Baseline measured before intervention.","Confirm timing.")],
+       diagnostics:["Residual and QQ plots.","Adjusted and unadjusted estimates side by side.","Check positivity."]});
+  } else if (d.tiny){
+    r.primary = P("Permutation test for the difference in means",
+      "Compares two small groups without relying on a normal approximation.",
+      {why:["With fewer than 10 observations per group, the sampling distribution of the mean is unknown.","A permutation test uses only exchangeability under the null.","A bootstrap interval supplies the magnitude of the difference."],
+       estimand:"Difference in means (or in any chosen statistic).",
+       effects:["Observed difference with a bootstrap 95% CI."],
+       interp:["With very few observations the interval will be wide.","A permutation test cannot rescue a study that is too small."],
+       assumptions:[asm("Exchangeability under the null.","Justify the assignment mechanism."),asm("The chosen statistic is meaningful.","Report the statistic.")],
+       diagnostics:["Display every observation.","Permutation distribution."]});
+  } else if (d.skew && d.small){
+    r.primary = P("Mann-Whitney U test with a Hodges-Lehmann estimate",
+      "Compares two independent groups when the outcome is skewed and the sample is small.",
+      {why:["The mean is unstable with a small, skewed sample; ranks are not.","The Hodges-Lehmann estimate gives a shift with a CI.","The test asks whether one distribution is stochastically larger."],
+       estimand:"Shift between the two distributions.",
+       effects:["Hodges-Lehmann shift with 95% CI.","Rank-biserial correlation."],
+       interp:["A significant result does not establish a difference in means unless the shapes are similar.","Report medians and IQRs."],
+       assumptions:[asm("Independent observations.","One row per unit."),asm("Distributions have similar shape.","Compare density plots.")],
+       diagnostics:["Overlaid density plots.","Sensitivity analysis with Welch t-test."]});
+  } else if (d.skew){
+    r.primary = P("Welch t-test on the mean, with a bootstrap confidence interval",
+      "Compares group means without assuming equal variances.",
+      {why:["With 30 or more per group the sampling distribution of the mean is approximately normal even when the data are skewed.","Welch's test does not assume equal variances.","A bootstrap interval avoids relying on the normal approximation for the interval."],
+       estimand:"Difference in means between groups.",
+       effects:["Mean difference with a bootstrap 95% CI.","Hedges g."],
+       interp:["If the median difference is the clinically meaningful quantity, use the Hodges-Lehmann estimate instead.","Report the skew explicitly."],
+       assumptions:[asm("Independent observations.","One row per unit."),asm("The mean is the quantity of interest.","If not, switch to a rank-based estimand."),asm("No single observation dominates the mean.","Inspect influence.")],
+       diagnostics:["Density plot with mean and median marked.","Bootstrap distribution."]});
+  } else if (d.varEq && normal){
+    r.primary = P("Student two-sample t-test",
+      "Tests whether two independent group means differ, assuming a common variance.",
+      {why:["The outcome is approximately symmetric and variances are comparable.","With two independent groups and one comparison, a single test answers the question.","The estimate is a difference in means, interpretable in the original units."],
+       estimand:"Difference in means between the two groups.",
+       effects:["Mean difference with 95% CI.","Cohen d or Hedges g."],
+       interp:["The CI is the result; the p-value only ranks the evidence.","A non-significant test is not evidence that the groups are equivalent."],
+       assumptions:[asm("Independent observations.","One row per unit."),asm("Approximately normal distributions.","QQ plots within each group."),asm("Equal variances.","Levene test; if in doubt, use Welch's test.")],
+       diagnostics:["Group-wise QQ plots and boxplots.","Levene test.","Influence of individual observations."]});
+  } else {
+    r.primary = P("Welch two-sample t-test",
+      "Tests whether two independent group means differ without assuming equal variances.",
+      {why:["The group variances differ or have not been checked.","Welch's test adjusts the degrees of freedom to the observed variances.","It estimates the same difference in means, so interpretation is unchanged."],
+       estimand:"Difference in means between the two groups.",
+       effects:["Mean difference with 95% CI.","Hedges g."],
+       interp:["Report both group means, SDs and group sizes.","The interval, not the p-value, quantifies how large the difference might be."],
+       assumptions:[asm("Independent observations.","One row per unit."),asm("Approximately normal sampling distribution of the means.","QQ plots."),asm("No observation dominates the mean.","Inspect influence.")],
+       diagnostics:["Group-wise boxplots and QQ plots.","Sensitivity analysis with Mann-Whitney.","Standardised difference."]});
+  }
+  r.alternatives = [
+    alt("Welch's t-test when variances are truly equal","Valid, with a negligible loss of power."),
+    alt("Student's t-test when variances differ","The denominator is wrong."),
+    alt("Mann-Whitney U test","Asks whether one distribution is stochastically larger, not whether the means differ."),
+    alt("Log transformation followed by a t-test","Changes the estimand to a ratio of geometric means."),
+    alt("Testing for baseline imbalance and choosing the analysis accordingly","Baseline differences arise by chance; pre-specify adjustment.")
+  ];
+  r.secondary = [
+    {name:"Hedges g with a bias-corrected interval",why:"Allows comparison across studies."},
+    {name:"Bootstrap or permutation check",why:"Confirms the conclusion does not depend on the normal approximation."}
+  ];
+  if (d.outlier === "influential"){
+    guard(r, "warn", "Influential observations","A single point can move a difference in means substantially. Do not delete it. Report the analysis with and without it.");
+    pushRefs(r, "cook1977");
+  }
+  pushRefs(r, "ruxton2006", "mann1947", "vickers2001");
+}
+
+/* Stub branches */
+function compareBinary(s,d,r){ r.primary=P("McNemar test / chi-square / GEE (binary)","Binary outcome comparison.",{why:[],estimand:"",effects:[],interp:[],assumptions:[],diagnostics:[]}); }
+function compareOrdinal(s,d,r){ r.primary=P("Kruskal-Wallis / proportional odds (ordinal)","Ordinal outcome comparison.",{why:[],estimand:"",effects:[],interp:[],assumptions:[],diagnostics:[]}); }
+function compareNominal(s,d,r){ r.primary=P("Chi-square / multinomial logistic (nominal)","Nominal outcome comparison.",{why:[],estimand:"",effects:[],interp:[],assumptions:[],diagnostics:[]}); }
+function compareCount(s,d,r){ r.primary=P("Negative binomial / rate regression (count)","Count outcome comparison.",{why:[],estimand:"",effects:[],interp:[],assumptions:[],diagnostics:[]}); }
+function compareRate(s,d,r){ r.primary=P("Poisson regression with offset (rate)","Rate outcome comparison.",{why:[],estimand:"",effects:[],interp:[],assumptions:[],diagnostics:[]}); }
+function branchSurvival(s,d){ var r=base(); r.primary=P("Cox proportional hazards model","Estimates the hazard ratio for the exposure or treatment, allowing for censoring.",{why:["Time-to-event data contain censored observations; the Cox model uses all available follow-up.","The hazard ratio is the standard effect measure in survival analysis.","The proportional hazards assumption must be checked and reported."],estimand:"Hazard ratio for the exposure or treatment.",effects:["Hazard ratio with 95% CI.","Kaplan-Meier curves.","Schoenfeld residual test."],interp:["A hazard ratio of 0.8 means a 20% lower instantaneous risk at any time point.","The hazard ratio is a relative measure; report survival probabilities or RMST alongside."],assumptions:[asm("Proportional hazards.","Schoenfeld residuals; if violated, use RMST."),asm("Censoring is non-informative.","Check whether censoring relates to prognosis."),asm("Functional form of continuous covariates is correct.","Martingale residuals."),asm("No influential observations.","dfbeta residuals.")],diagnostics:["Kaplan-Meier curves.","Schoenfeld residuals.","Martingale residuals.","dfbeta."]}); r.alternatives=[alt("Log-rank test","Gives a p-value but no effect estimate."),alt("Kaplan-Meier with a single time point","Uses only part of the data."),alt("Ignoring censoring","Produces biased estimates.")]; r.secondary=[{name:"Restricted mean survival time",why:"A non-parametric alternative when proportional hazards is doubtful."},{name:"Parametric survival model",why:"More efficient than Cox when the distributional assumption is justified."}]; pushRefs(r,"cox1972","kaplan1958","schoenfeld1982"); return r; }
+function branchAccuracy(s,d){ var r=base(); r.primary=P("ROC analysis with AUC and pre-specified cut-off","Quantifies how well the index test discriminates between diseased and non-diseased participants.",{why:["A continuous score contains more information than any single cut-off.","Confidence intervals must reflect the paired nature of the data.","The cut-off, if one is chosen, must be pre-specified."],estimand:"Area under the ROC curve.",effects:["AUC with 95% CI.","Sensitivity and specificity with exact intervals.","Predictive values at the observed prevalence."],interp:["Sensitivity and specificity are properties of the test; predictive values depend on prevalence.","A high AUC does not guarantee clinical utility."],assumptions:[asm("The reference standard is itself accurate.","Discuss the possibility of imperfect reference standard bias."),asm("The same participants receive both tests.","Verify complete verification."),asm("The cut-off is pre-specified.","Document the cut-off.")],diagnostics:["ROC curve.","2x2 table.","Decision-curve analysis."]}); r.alternatives=[alt("Reporting only the cut-off that performed best","Inflates apparent accuracy."),alt("Correlation between the index test and the reference standard","Correlation measures association, not discrimination.")]; r.secondary=[{name:"Decision-curve analysis",why:"Shows whether the test improves clinical decisions."},{name:"Net reclassification improvement",why:"Quantifies the clinical value of adding a test."}]; pushRefs(r,"bossuyt2015","delong1988","clopper1934"); return r; }
+function branchAgreement(s,d){ var r=base(); r.primary=P("Bland-Altman limits of agreement","Quantifies how closely two measurements agree, and within what limits.",{why:["Agreement is not correlation.","The Bland-Altman plot shows the mean difference (bias) and the limits of agreement.","The clinical acceptability of the limits must be judged against a pre-specified agreement criterion."],estimand:"Bias (mean difference) and 95% limits of agreement.",effects:["Bias with 95% CI.","Limits of agreement with CIs.","Concordance correlation coefficient."],interp:["The limits of agreement are a property of the population and the measurement range.","A significant correlation between methods says nothing about agreement."],assumptions:[asm("Differences are approximately normal.","Histogram of the differences."),asm("The measurement range is appropriate.","Check for proportional bias."),asm("No proportional bias.","Regress the difference on the mean.")],diagnostics:["Bland-Altman plot.","Histogram of differences.","Regression of the difference on the mean."]}); r.alternatives=[alt("Pearson correlation coefficient","Measures association, not agreement."),alt("Paired t-test","Tests whether the mean difference is zero, which is neither necessary nor sufficient for agreement.")]; r.secondary=[{name:"Concordance correlation coefficient (Lin)",why:"Combines precision and accuracy."},{name:"Regression-based agreement",why:"Appropriate when proportional bias is present."}]; pushRefs(r,"bland1986","bland1999","lin1989"); return r; }
+function branchPrediction(s,d){ var r=base(); r.primary=P("Multivariable prediction model with internal validation","Develops a model that predicts an outcome in new data, and quantifies its optimism-corrected performance.",{why:["A prediction model is judged by its performance in new data.","Development and evaluation must be separated.","Calibration is as important as discrimination."],estimand:"Predicted risk or value for an individual.",effects:["Optimism-corrected AUC with 95% CI.","Calibration slope and intercept.","Brier score."],interp:["An optimistic AUC that shrinks after validation is expected.","A model can discriminate well and still be poorly calibrated."],assumptions:[asm("Enough events per variable (≥10).","Count events."),asm("Predictors measured without material error.","Consider regression calibration."),asm("Missing data handled without introducing bias.","Multiple imputation."),asm("Validation is internal and honest.","Bootstrap or cross-validation.")],diagnostics:["Calibration plot.","Optimism-corrected AUC.","Bootstrap validation."]}); r.alternatives=[alt("Fitting a model with many predictors","Overfits the data."),alt("Stepwise selection based on p-values","Produces biased coefficients.")]; r.secondary=[{name:"Penalised regression",why:"Reduces overfitting when predictors are many."},{name:"Internal validation by bootstrapping",why:"Quantifies optimism."}]; pushRefs(r,"riley2020","steyerberg2019","collins2015"); return r; }
+function branchDoseResponse(s,d){ var r=base(); r.primary=P("Dose-response modelling with a test for trend","Estimates the shape and size of the response across dose levels.",{why:["Treating dose as a categorical factor discards the ordering.","An Emax model estimates the maximum effect and ED50.","A test for trend is more powerful than an omnibus test."],estimand:"Maximum effect (Emax) and ED50.",effects:["Emax and ED50 with CIs.","Test for trend.","Predicted response curve."],interp:["The fitted curve describes the average response.","Extrapolating beyond the studied dose range is unreliable."],assumptions:[asm("Dose-response shape correctly specified.","Compare models by AIC."),asm("Observations independent.","Check the unit of observation."),asm("Dose range covers the relevant clinical range.","Do not extrapolate.")],diagnostics:["Observed means with CIs at each dose.","Fitted curve.","AIC comparison."]}); r.alternatives=[alt("One-way ANOVA across doses","Treats dose as a categorical factor and loses power."),alt("Pairwise comparisons between doses","Inflates the type I error rate.")]; r.secondary=[{name:"Multiple comparison procedure with a modelling approach",why:"Combines error rate control with a description of the shape."}]; pushRefs(r,"bretz2005","armitage1955"); return r; }
+function branchPrevalence(s,d){ var r=base(); r.primary=P("Estimation of a proportion or mean with an exact confidence interval","Estimates the quantity of interest with a confidence interval, without a hypothesis test.",{why:["When the objective is to estimate, the confidence interval is the result.","Exact intervals behave better than Wald intervals near 0% and 100%.","No test is required."],estimand:"Proportion, mean or rate with a 95% CI.",effects:["Point estimate with 95% CI.","Exact (Clopper-Pearson) or Wilson interval."],interp:["The interval expresses the precision of the estimate.","Prevalence estimates are sensitive to the sampling frame."],assumptions:[asm("Sample is representative.","Describe the sampling method."),asm("Observations independent.","Check for clustering."),asm("Measurement is accurate.","Describe the assay.")],diagnostics:["Point estimate and interval.","Design effect.","Comparison with external estimates."]}); r.alternatives=[alt("Reporting a p-value for a single proportion","Answers a question nobody asked."),alt("Wald interval with a small sample","Performs poorly near the boundaries.")]; r.secondary=[{name:"Wilson score interval",why:"Better coverage than the Wald interval."}]; pushRefs(r,"clopper1934","wilson1927"); return r; }
+function branchAssociation(s,d){ var r=base(); r.primary=P("Regression analysis for association","Estimates the association between the exposure and the outcome, with or without adjustment.",{why:["Regression estimates the change in the outcome per unit change in the exposure.","With few predictors, ordinary least squares is efficient.","The coefficient is a conditional association, not a causal effect."],estimand:"Change in the outcome per unit increase in the exposure.",effects:["Regression coefficient with 95% CI.","Standardised coefficient.","R-squared."],interp:["The coefficient is a conditional association.","Report the units of the exposure and the outcome."],assumptions:[asm("Linearity.","Component-plus-residual plots."),asm("Homoscedasticity.","Residual versus fitted plot."),asm("Independence.","Check for clustering."),asm("No extreme collinearity.","VIF.")],diagnostics:["Residual and QQ plots.","Component-plus-residual plots.","VIF.","Cook distance."]}); r.alternatives=[alt("Correlation coefficient","Does not adjust for confounders."),alt("Simple univariable regression","Leaves confounding in the estimate.")]; r.secondary=[{name:"Robust standard errors",why:"Protects against heteroscedasticity."}]; pushRefs(r,"hosmer2013","white1980","vickers2001"); return r; }
+
+/* ============================================================
+   RUN ANALYSIS
+   ============================================================ */
+function runAnalysis(){
+  var s = wizard.state;
+  var d = derive(s);
+  var r;
+
+  switch (d.obj) {
+    case "metaanalysis": r = branchMetaAnalysis(s, d); break;
+    case "accuracy": r = branchAccuracy(s, d); break;
+    case "agreement": r = branchAgreement(s, d); break;
+    case "predict": r = branchPrediction(s, d); break;
+    case "survival": r = branchSurvival(s, d); break;
+    case "dose": r = branchDoseResponse(s, d); break;
+    case "prevalence": r = branchPrevalence(s, d); break;
+    case "associate": r = branchAssociation(s, d); break;
+    default: r = branchCompare(s, d);
+  }
+
+  if (d.anyMissing && d.heavyMissing){
+    guard(r, "warn", "Substantial missing outcome data","With more than 20% missing, the missing-data mechanism is the dominant threat to validity.");
+    pushRefs(r, "emaMissing", "sterne2009");
+  }
+  if (d.multi === "many"){
+    guard(r, "info", "Many outcomes or comparisons","With many hypotheses, the family-wise error rate is inflated unless controlled.");
+    pushRefs(r, "fdaMulti", "bh1995", "holm1979");
+  }
+  if (d.explor){
+    guard(r, "info", "Exploratory analysis","Results from exploratory analyses should be labelled as hypothesis-generating.");
+    pushRefs(r, "wasserstein2019");
+  }
+  if (d.small && d.q === "superiority" && (d.obj === "compare" || d.surv)){
+    guard(r, "warn", "Small sample and a superiority question","With fewer than 30 per group, a non-significant test is usually uninformative rather than negative.");
+    pushRefs(r, "altman1995");
+  }
+
+  r.refs = uniq(r.refs);
+  r.interp = r.interp || [];
+
+  renderResults(s, d, r);
+  el("viewAsk").hidden = true;
+  el("viewResult").hidden = false;
+  ringFill.setAttribute("stroke-dashoffset", 0);
+  ringFill.setAttribute("stroke", "var(--ok)");
+  ringTxt.textContent = "✓";
+  el("viewResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function branchMetaAnalysis(s, d){
+  var r = base();
+  var few = (s.kStudies === "2to4" || s.kStudies === "5to9");
+  r.primary = P("Random-effects meta-analysis (DerSimonian-Laird or REML) with Hartung-Knapp adjustment",
+    "Pools effect estimates across studies while acknowledging between-study heterogeneity.",
+    {why:["A fixed-effect model assumes one true effect shared by all studies; clinical and methodological diversity make that implausible.","The random-effects model estimates the mean effect and the between-study variance (tau-squared).",few ? "With fewer than 10 studies, the Hartung-Knapp adjustment produces more honest confidence intervals." : "With 10 or more studies, the standard random-effects interval is usually adequate.","Heterogeneity is quantified by I-squared and tau-squared."],
+     estimand:"Pooled mean effect with 95% CI.",
+     effects:["Pooled effect with 95% CI and prediction interval.","I-squared, tau-squared and Cochran Q.","Forest plot."],
+     interp:["A pooled estimate from heterogeneous studies describes the average effect.","I-squared above 50% signals substantial heterogeneity.","A prediction interval is more informative than a CI when heterogeneity is present."],
+     assumptions:[asm("Studies are exchangeable.","Clinical and methodological review."),asm("The effect measure is consistent across studies.","Check that all studies report the same measure."),asm("The between-study variance is estimated with enough studies.","With very few studies the estimate is imprecise."),asm("Small-study effects are assessed only when there are enough studies.","Funnel plot and Egger test only when ≥10 studies.")],
+     diagnostics:["Forest plot.","I-squared and tau-squared.","Funnel plot and Egger test (≥10 studies).","Subgroup and sensitivity analyses."]});
+  r.alternatives = [
+    alt("Fixed-effect meta-analysis","Assumes one true effect; implausible when clinical diversity exists."),
+    alt("Simple vote counting","Ignores study size and effect magnitude."),
+    alt("Pooling only significant studies","Introduces publication bias.")
+  ];
+  r.secondary = [
+    {name:"Hartung-Knapp adjustment",why:"More conservative when the number of studies is small."},
+    {name:"Meta-regression",why:"Explores whether study-level covariates explain heterogeneity."},
+    {name:"Trim-and-fill or PET-PEESE",why:"Sensitivity analysis for small-study effects."}
+  ];
+  if (few){
+    guard(r, "warn", "Fewer than 10 studies","Tests for funnel-plot asymmetry have almost no power. Report the prediction interval and discuss the possibility of small-study effects qualitatively.");
+    pushRefs(r, "egger1997");
+  }
+  pushRefs(r, "dersimonian1986", "higgins2002", "page2021");
+  return r;
+}
+
+/* ============================================================
+   RENDER RESULTS
+   ============================================================ */
+function renderResults(s, d, r){
+  var view = el("viewResult");
+  var html = '<div class="res-card">';
+
+  html += '<div class="res-head">';
+  html += '<h2 tabindex="-1">Recommended analysis</h2>';
+  html += '<p class="sub">Based on ' + wizard.queue.length + ' answers · deterministic rule set · no AI</p>';
+  html += '<div class="acts">';
+  html += '<button type="button" class="btn sm" id="btnPrint">Print / PDF</button>';
+  html += '<button type="button" class="btn sm primary" id="btnRestart">New analysis</button>';
+  html += '</div></div>';
+
+  html += '<div class="res-body">';
+
+  /* Summary */
+  html += '<div class="sec">';
+  html += '<div class="sec-h"><h3>Study summary</h3></div>';
+  html += '<p class="lead">' + esc(structureSentence(s, d)) + '</p>';
+  if (s.brief) html += '<p class="lead" style="margin-top:3px;color:var(--ink3);font-style:italic">\u201c' + esc(s.brief) + '\u201d</p>';
+  html += '<div class="chips" style="margin-top:6px">';
+  structureChips(s, d).forEach(function(c){
+    html += '<span class="chip"><b>' + esc(c.k) + ':</b> ' + esc(c.v) + '</span>';
+  });
+  html += '</div></div>';
+
+  /* Primary */
+  if (r.primary){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Primary method</h3></div>';
+    html += '<div class="pri">';
+    html += '<h4>' + esc(r.primary.name) + '</h4>';
+    if (r.primary.purpose) html += '<p class="purpose">' + esc(r.primary.purpose) + '</p>';
+    if (r.primary.estimand) {
+      html += '<dl class="est"><dt>Estimand</dt><dd>' + esc(r.primary.estimand) + '</dd></dl>';
+    }
+    html += '</div></div>';
+  }
+
+  /* Study schematic */
+  html += '<div class="sec">';
+  html += '<div class="sec-h"><h3>Study schematic</h3><span class="sh-note">conceptual, not to scale</span></div>';
+  html += '<div class="viz-frame">';
+  html += buildSchematicSVG(d);
+  html += '<div class="viz-caption">Figure. Study design and observation structure. ' + esc(DESIGN_LABEL[d.design] || "Study") + ' with ' + esc(UNIT_LABEL[d.unit] || "independent units") + '.</div>';
+  html += '</div></div>';
+
+  /* Why */
+  if (r.primary && r.primary.why && r.primary.why.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Why this method</h3></div>';
+    html += '<ul class="why-list">';
+    r.primary.why.forEach(function(w){ html += '<li>' + esc(w) + '</li>'; });
+    html += '</ul></div>';
+  }
+
+  /* Effects */
+  if (r.primary && r.primary.effects && r.primary.effects.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Effect measures to report</h3></div>';
+    html += '<ul class="why-list">';
+    r.primary.effects.forEach(function(e){ html += '<li>' + esc(e) + '</li>'; });
+    html += '</ul></div>';
+  }
+
+  /* Forest plot */
+  html += '<div class="sec">';
+  html += '<div class="sec-h"><h3>Effect estimate summary</h3><span class="sh-note">schematic — replace with your data</span></div>';
+  html += '<div class="viz-frame">';
+  html += buildForestSVG();
+  html += '<div class="viz-caption">Figure. Forest-plot style presentation of the primary effect estimate with 95% confidence interval. Plot ratios on a log scale, differences on a linear scale.</div>';
+  html += '</div></div>';
+
+  /* Assumptions */
+  if (r.primary && r.primary.assumptions && r.primary.assumptions.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Assumptions &amp; how to check them</h3></div>';
+    html += '<table class="tbl"><caption>Each assumption is paired with a practical check.</caption>';
+    html += '<thead><tr><th>Assumption</th><th>Check</th></tr></thead><tbody>';
+    r.primary.assumptions.forEach(function(a){
+      html += '<tr><td>' + esc(a.a) + '</td><td>' + esc(a.c) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  /* Diagnostics */
+  if (r.primary && r.primary.diagnostics && r.primary.diagnostics.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Diagnostics to run</h3></div>';
+    html += '<ul class="why-list">';
+    r.primary.diagnostics.forEach(function(dg){ html += '<li>' + esc(dg) + '</li>'; });
+    html += '</ul></div>';
+  }
+
+  /* Interpretation */
+  if (r.primary && r.primary.interp && r.primary.interp.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Interpretation notes</h3></div>';
+    html += '<ul class="why-list">';
+    r.primary.interp.forEach(function(i){ html += '<li>' + esc(i) + '</li>'; });
+    html += '</ul></div>';
+  }
+
+  /* Alternatives */
+  if (r.alternatives && r.alternatives.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Alternatives considered</h3><span class="sh-note">and why they were not chosen</span></div>';
+    html += '<table class="tbl">';
+    html += '<thead><tr><th>Method</th><th>Why it was not selected</th></tr></thead><tbody>';
+    r.alternatives.forEach(function(a){
+      html += '<tr><td>' + esc(a.name) + '</td><td>' + esc(a.why) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  /* Secondary */
+  if (r.secondary && r.secondary.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Secondary &amp; sensitivity analyses</h3></div>';
+    html += '<ul class="why-list">';
+    r.secondary.forEach(function(sec){ html += '<li><b>' + esc(sec.name) + '</b> — ' + esc(sec.why) + '</li>'; });
+    html += '</ul></div>';
+  }
+
+  /* Guards */
+  if (r.guard && r.guard.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Safeguards</h3></div>';
+    r.guard.forEach(function(g){
+      var cls = g.sev === "high" ? "alert sev-high" : (g.sev === "info" ? "alert sev-info" : "alert");
+      html += '<div class="' + cls + '"><span class="at">' + esc(g.t) + '</span><span class="ab">' + esc(g.b) + '</span></div>';
+    });
+    html += '</div>';
+  }
+
+  /* Trace */
+  var tr = [];
+  wizard.queue.forEach(function(q){
+    if (isAnswered(s, q)){
+      var ans = (q.type === "area" || q.type === "text")
+        ? "\u201c" + String(s[q.id]).replace(/\s+/g, " ").slice(0, 100) + (String(s[q.id]).length > 100 ? "\u2026" : "") + "\u201d"
+        : optionLabel(q, s[q.id]);
+      tr.push({q:q.label, a:ans});
+    }
+  });
+  if (tr.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>Decision trace</h3><span class="sh-note">the answers behind the recommendation</span></div>';
+    html += '<ol class="trace">';
+    tr.forEach(function(t){
+      html += '<li><b>' + esc(t.q) + '</b> <span class="ar">\u2192</span> ' + esc(t.a) + '</li>';
+    });
+    html += '</ol></div>';
+  }
+
+  /* Template */
+  var tplText = buildTemplate(s, d, r);
+  html += '<div class="sec">';
+  html += '<div class="sec-h"><h3>Manuscript-ready reporting text</h3><span class="sh-note">edit the highlighted placeholders</span></div>';
+  html += '<pre class="tpl">' + esc(tplText) + '</pre>';
+  html += '</div>';
+
+  /* References */
+  if (r.refs && r.refs.length){
+    html += '<div class="sec">';
+    html += '<div class="sec-h"><h3>References</h3><span class="sh-note">M = methodological · R = reporting guideline · G = regulatory</span></div>';
+    html += '<ol class="refs">';
+    r.refs.forEach(function(key, i){
+      var ref = REFS[key];
+      if (!ref) return;
+      var tag = ref.kind === "R" ? "Reporting" : (ref.kind === "G" ? "Regulatory" : "Method");
+      html += '<li><span class="n">' + (i+1) + '.</span> ' + esc(ref.a) + ' ' + esc(ref.t) + ' <em>' + esc(ref.j) + '</em> ' + (ref.y||'') + (ref.v?' '+ref.v:'') + ' <span class="tag">' + tag + '</span></li>';
+    });
+    html += '</ol></div>';
+  }
+
+  /* Disclaimer */
+  html += '<div class="sec">';
+  html += '<div class="warnbox"><b>Statistical significance is not clinical significance.</b> Association is not causation; SD is not SEM; and a p-value is not the probability that a hypothesis is true. This tool selects and explains methodology — it is not a substitute for a qualified statistician\'s review of the actual dataset.</div>';
+  html += '</div>';
+
+  html += '</div></div>';
+  view.innerHTML = html;
+
+  var btnPrint = el("btnPrint");
+  if (btnPrint) btnPrint.addEventListener("click", function(){ window.print(); });
+  var btnRestart = el("btnRestart");
+  if (btnRestart) btnRestart.addEventListener("click", resetAll);
+}
+
+/* ============================================================
+   SCIENTIFIC VISUALIZATION HELPERS
+   ============================================================ */
+function buildSchematicSVG(d){
+  var svg = '<svg viewBox="0 0 400 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Study schematic">';
+  svg += '<rect width="400" height="80" fill="#fff"/>';
+  svg += '<style>.lbl{font:9px -apple-system,sans-serif;fill:#6b7f93}.grp{font:10px -apple-system,sans-serif;fill:#0b1a2b;font-weight:600}.box{fill:#e8f0f8;stroke:#0b3a63;stroke-width:1}.box2{fill:#f0f2f5;stroke:#b8c6d4;stroke-width:.8;stroke-dasharray:3,2}</style>';
+
+  if (d.design === "rct" || d.design === "cluster"){
+    svg += '<rect x="20" y="18" width="120" height="22" class="box" rx="3"/>';
+    svg += '<text x="80" y="32" text-anchor="middle" class="grp">Group 1</text>';
+    svg += '<rect x="20" y="48" width="120" height="22" class="box" rx="3"/>';
+    svg += '<text x="80" y="62" text-anchor="middle" class="grp">Group 2</text>';
+    svg += '<text x="160" y="36" class="lbl">→</text>';
+    svg += '<rect x="180" y="18" width="80" height="52" class="box2" rx="3"/>';
+    svg += '<text x="220" y="48" text-anchor="middle" class="lbl">Outcome</text>';
+  } else if (d.design === "crossover"){
+    svg += '<rect x="20" y="14" width="150" height="20" class="box" rx="3"/>';
+    svg += '<text x="95" y="27" text-anchor="middle" class="grp">Treatment A</text>';
+    svg += '<rect x="20" y="46" width="150" height="20" class="box" rx="3"/>';
+    svg += '<text x="95" y="59" text-anchor="middle" class="grp">Treatment B</text>';
+    svg += '<text x="180" y="30" class="lbl">→ washout →</text>';
+    svg += '<rect x="290" y="14" width="90" height="20" class="box2" rx="3"/>';
+    svg += '<text x="335" y="27" text-anchor="middle" class="lbl">Period 1</text>';
+    svg += '<rect x="290" y="46" width="90" height="20" class="box2" rx="3"/>';
+    svg += '<text x="335" y="59" text-anchor="middle" class="lbl">Period 2</text>';
+  } else if (d.unit === "repeated" || d.unit === "nested"){
+    svg += '<rect x="20" y="30" width="80" height="20" class="box" rx="3"/>';
+    svg += '<text x="60" y="43" text-anchor="middle" class="grp">Baseline</text>';
+    svg += '<text x="108" y="44" class="lbl">→</text>';
+    svg += '<rect x="120" y="30" width="70" height="20" class="box2" rx="3"/>';
+    svg += '<text x="155" y="43" text-anchor="middle" class="lbl">Week 4</text>';
+    svg += '<text x="198" y="44" class="lbl">→</text>';
+    svg += '<rect x="210" y="30" width="70" height="20" class="box2" rx="3"/>';
+    svg += '<text x="245" y="43" text-anchor="middle" class="lbl">Week 8</text>';
+    svg += '<text x="288" y="44" class="lbl">→</text>';
+    svg += '<rect x="300" y="30" width="70" height="20" class="box2" rx="3"/>';
+    svg += '<text x="335" y="43" text-anchor="middle" class="lbl">Week 12</text>';
+  } else if (d.paired){
+    svg += '<rect x="20" y="20" width="120" height="20" class="box" rx="3"/>';
+    svg += '<text x="80" y="33" text-anchor="middle" class="grp">Condition A</text>';
+    svg += '<rect x="20" y="48" width="120" height="20" class="box" rx="3"/>';
+    svg += '<text x="80" y="61" text-anchor="middle" class="grp">Condition B</text>';
+    svg += '<text x="155" y="38" class="lbl">paired</text>';
+    svg += '<line x1="155" y1="30" x2="155" y2="58" stroke="#b8c6d4" stroke-width=".8"/>';
+  } else {
+    svg += '<rect x="20" y="18" width="100" height="22" class="box" rx="3"/>';
+    svg += '<text x="70" y="32" text-anchor="middle" class="grp">Group 1</text>';
+    svg += '<rect x="20" y="48" width="100" height="22" class="box" rx="3"/>';
+    svg += '<text x="70" y="62" text-anchor="middle" class="grp">Group 2</text>';
+    svg += '<text x="135" y="36" class="lbl">vs</text>';
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+function buildForestSVG(){
+  var svg = '<svg viewBox="0 0 400 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Forest plot schematic">';
+  svg += '<rect width="400" height="90" fill="#fff"/>';
+  svg += '<style>.flbl{font:8.5px -apple-system,sans-serif;fill:#6b7f93}.fval{font:8.5px -apple-system,sans-serif;fill:#0b1a2b}.fline{stroke:#dde4ec;stroke-width:.8}.fci{stroke:#0b3a63;stroke-width:1.5}.fpt{fill:#0b3a63}.fref{stroke:#8b1f1f;stroke-width:.8;stroke-dasharray:3,2}</style>';
+
+  svg += '<line x1="200" y1="8" x2="200" y2="82" class="fref"/>';
+  svg += '<text x="200" y="90" text-anchor="middle" class="flbl">Null</text>';
+
+  var studies = [
+    {y:20, est:120, lo:95, hi:155, label:"Study 1"},
+    {y:38, est:145, lo:110, hi:180, label:"Study 2"},
+    {y:56, est:130, lo:100, hi:170, label:"Study 3"}
+  ];
+  studies.forEach(function(st){
+    svg += '<line x1="' + st.lo + '" y1="' + st.y + '" x2="' + st.hi + '" y2="' + st.y + '" class="fci"/>';
+    svg += '<circle cx="' + st.est + '" cy="' + st.y + '" r="3" class="fpt"/>';
+    svg += '<text x="10" y="' + (st.y+3) + '" class="flbl">' + st.label + '</text>';
+    svg += '<text x="380" y="' + (st.y+3) + '" text-anchor="end" class="fval">' + st.est + ' (' + st.lo + '–' + st.hi + ')</text>';
+  });
+
+  svg += '<polygon points="160,74 200,68 240,74 200,80" fill="#0b3a63" opacity=".15" stroke="#0b3a63" stroke-width="1"/>';
+  svg += '<text x="10" y="77" class="flbl" style="font-weight:700;fill:#0b1a2b">Pooled</text>';
+
+  svg += '<line x1="40" y1="86" x2="360" y2="86" class="fline"/>';
+  svg += '<text x="40" y="94" class="flbl">0.1</text>';
+  svg += '<text x="200" y="94" text-anchor="middle" class="flbl">1</text>';
+  svg += '<text x="360" y="94" text-anchor="end" class="flbl">10</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function buildTemplate(s, d, r){
+  var text = "";
+  text += "Statistical analysis\n\n";
+  text += "The study was designed as a " + (DESIGN_LABEL[d.design] || "study").toLowerCase() + " with ";
+  text += (UNIT_LABEL[d.unit] || "observations").toLowerCase() + " and a " + (SCALE_LABEL[d.scale] || "primary").toLowerCase() + " outcome. ";
+  if (s.brief) text += "The research question was: \u201c" + s.brief + "\u201d ";
+  text += "Analyses were performed using " + (r.primary ? r.primary.name : "the methods described below") + ". ";
+  if (r.primary && r.primary.estimand) text += "The estimand was " + r.primary.estimand.charAt(0).toLowerCase() + r.primary.estimand.slice(1) + " ";
+  text += "\n\n";
+  if (r.primary && r.primary.effects){
+    text += "Effect measures reported include ";
+    text += r.primary.effects.map(function(e){ return e.replace(/\.$/, "").toLowerCase(); }).join("; ");
+    text += ". ";
+  }
+  if (d.anyMissing && d.missCode !== "none"){
+    text += "Missing outcome data were handled by " + (d.missCode === "gt20" ? "multiple imputation with a sensitivity analysis under missing not at random" : "multiple imputation under a missing-at-random assumption") + ". ";
+  }
+  if (d.multi !== "one"){
+    text += "Multiplicity was controlled using " + (d.multi === "many" ? "a pre-specified hierarchical testing procedure or false discovery rate control" : "Holm adjustment for the secondary comparisons") + ". ";
+  }
+  text += "\n\n";
+  if (r.primary && r.primary.assumptions){
+    text += "Model assumptions were checked: " + r.primary.assumptions.map(function(a){ return a.c.replace(/\.$/, "").toLowerCase(); }).join("; ") + ". ";
+  }
+  if (r.primary && r.primary.diagnostics){
+    text += "Diagnostics included " + r.primary.diagnostics.map(function(dg){ return dg.replace(/\.$/, "").toLowerCase(); }).join("; ") + ". ";
+  }
+  text += "\n\n";
+  text += "Analyses were performed in [software and version]. Two-sided p-values below 0.05 were considered to indicate statistical significance, and confidence intervals are reported throughout.";
+  return text;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetAll(){
+  wizard.idx = 0;
+  wizard.state = {};
+  wizard.answers = {};
+  el("viewResult").hidden = true;
+  el("viewAsk").hidden = false;
+  ringFill.setAttribute("stroke-dashoffset", "81.68");
+  ringFill.setAttribute("stroke", "var(--accent-light)");
+  ringTxt.textContent = "0";
+  buildQueue();
+  renderQ();
+  el("viewAsk").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildQueue();
+wizard.idx = 0;
+renderQ();
+
+/* iframe resize communication */
+function notifyResize(){
+  try {
+    window.parent.postMessage({type:"resize", height:document.body.scrollHeight}, "*");
+  } catch(e){}
+}
+window.addEventListener("load", notifyResize);
+window.addEventListener("resize", notifyResize);
+new ResizeObserver(notifyResize).observe(document.body);
+</script>
+</body>
+</html>
